@@ -15,7 +15,7 @@
 
   const state = {
     questions: [],
-    settings: { t1: true, t2: true, shuffleQuestions: true, shuffleOptions: false },
+    settings: { selected: [], shuffleQuestions: true, shuffleOptions: false },
     theme: "light",
     session: null,
     lastResult: null,
@@ -24,6 +24,7 @@
     toastTimer: null,
     lastFocus: null,
     quitDestination: null,
+    picker: null,
   };
 
   const ICONS = {
@@ -162,22 +163,38 @@
     } catch (error) {
       data = null;
     }
+    const allIds = state.questions.map((q) => q.id);
+    state.settings.selected = allIds.slice();
+
+    let migrated = false;
     if (data && typeof data === "object") {
-      ["t1", "t2", "shuffleQuestions", "shuffleOptions"].forEach((key) => {
+      if (Array.isArray(data.selected)) {
+        state.settings.selected = normalizeIds(data.selected);
+      } else {
+        // Compatibilidad con ajustes antiguos basados solo en temas completos.
+        const t1 = typeof data.t1 === "boolean" ? data.t1 : true;
+        const t2 = typeof data.t2 === "boolean" ? data.t2 : true;
+        state.settings.selected = state.questions
+          .filter((q) => (q.deck === 1 && t1) || (q.deck === 2 && t2))
+          .map((q) => q.id);
+        migrated = true;
+      }
+      ["shuffleQuestions", "shuffleOptions"].forEach((key) => {
         if (typeof data[key] === "boolean") state.settings[key] = data[key];
       });
     }
-
-    const decks = state.settings.t1 || state.settings.t2;
-    // Si no hay ningún tema guardado, restauramos ambos para no bloquear la app.
-    if (!decks) {
-      state.settings.t1 = true;
-      state.settings.t2 = true;
-    }
+    if (migrated) saveSettings();
   }
 
   function saveSettings() {
-    storageSet(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+    storageSet(
+      STORAGE_KEYS.settings,
+      JSON.stringify({
+        selected: state.settings.selected,
+        shuffleQuestions: state.settings.shuffleQuestions,
+        shuffleOptions: state.settings.shuffleOptions,
+      })
+    );
   }
 
   function isValidResult(result) {
@@ -226,39 +243,72 @@
     return state.questions.filter((q) => q.deck === deck).length;
   }
 
+  function normalizeIds(ids) {
+    if (!Array.isArray(ids) || !ids.length) return [];
+    const wanted = new Set(ids);
+    return state.questions.filter((q) => wanted.has(q.id)).map((q) => q.id);
+  }
+
+  function allQuestionIds() {
+    return state.questions.map((q) => q.id);
+  }
+
+  function selectedIds() {
+    return normalizeIds(state.settings.selected);
+  }
+
+  function getSlideInfo(id) {
+    const map = window.QUIZ_SLIDE_INFO;
+    return (map && map[id]) || "";
+  }
+
+  function getTopicGroups() {
+    const groups = window.QUIZ_TOPIC_GROUPS;
+    return Array.isArray(groups) ? groups : [];
+  }
+
   // ---------------------------------------------------------------------------
   // Sincronización de la pantalla de inicio
   // ---------------------------------------------------------------------------
 
   function syncUI() {
     const settings = state.settings;
+    const selectedSet = new Set(selectedIds());
+    const n1 = countDeck(1);
+    const n2 = countDeck(2);
+    const sel1 = state.questions.filter((q) => q.deck === 1 && selectedSet.has(q.id)).length;
+    const sel2 = state.questions.filter((q) => q.deck === 2 && selectedSet.has(q.id)).length;
+    const selectedCount = sel1 + sel2;
 
-    els.filterT1.checked = settings.t1;
-    els.filterT2.checked = settings.t2;
+    els.filterT1.checked = sel1 > 0;
+    els.filterT1.indeterminate = sel1 > 0 && sel1 < n1;
+    els.filterT2.checked = sel2 > 0;
+    els.filterT2.indeterminate = sel2 > 0 && sel2 < n2;
     els.shuffleQuestionsToggle.checked = settings.shuffleQuestions;
     els.shuffleOptionsToggle.checked = settings.shuffleOptions;
 
-    const n1 = countDeck(1);
-    const n2 = countDeck(2);
-    const selectedCount = (settings.t1 ? n1 : 0) + (settings.t2 ? n2 : 0);
-
-    if (settings.t1 && settings.t2) {
+    if (selectedCount === 0) {
+      els.sessionSummary.textContent = "Ninguna pregunta seleccionada";
+    } else if (sel1 > 0 && sel2 > 0) {
       els.sessionSummary.textContent = `${selectedCount} preguntas · Tema 1 y Tema 2`;
-    } else if (settings.t1) {
+    } else if (sel1 > 0) {
       els.sessionSummary.textContent = `${selectedCount} preguntas · Tema 1`;
-    } else if (settings.t2) {
-      els.sessionSummary.textContent = `${selectedCount} preguntas · Tema 2`;
     } else {
-      els.sessionSummary.textContent = "Selecciona al menos un tema";
+      els.sessionSummary.textContent = `${selectedCount} preguntas · Tema 2`;
     }
 
+    els.topicsSelectedNote.textContent =
+      selectedCount === 0
+        ? "Ninguna diapositiva incluida"
+        : `${selectedCount} de ${state.questions.length} diapositivas incluidas`;
+
     els.orderStatus.textContent = settings.shuffleQuestions
-      ? "Orden aleatorio activo: las preguntas se mezclarán al iniciar."
+      ? "Orden aleatorio activo: las preguntas de tu selección se mezclarán al iniciar."
       : "Orden original de PowerPoint activo: Tema 1 (diapositivas 2–48) y después Tema 2 (2–40).";
 
     const countText = selectedCount > 0
       ? `${plural(selectedCount, "pregunta disponible", "preguntas disponibles")}`
-      : "Selecciona al menos un tema";
+      : "Elige al menos una diapositiva";
 
     els.modeStudyCount.textContent = countText;
     els.modeExamCount.textContent = countText;
@@ -360,15 +410,6 @@
     });
   }
 
-  function readDecks(overrideDecks) {
-    if (!overrideDecks) {
-      return { t1: state.settings.t1, t2: state.settings.t2 };
-    }
-    const t1 = typeof overrideDecks.t1 === "boolean" ? overrideDecks.t1 : !!overrideDecks[1];
-    const t2 = typeof overrideDecks.t2 === "boolean" ? overrideDecks.t2 : !!overrideDecks[2];
-    return { t1, t2 };
-  }
-
   function startSession(mode, overrides) {
     overrides = overrides || {};
     if (!MODE_LABELS[mode]) return;
@@ -379,15 +420,15 @@
 
     const useShuffleOptions =
       overrides.shuffleOptions !== undefined ? !!overrides.shuffleOptions : state.settings.shuffleOptions;
+    const byId = new Map(state.questions.map((q) => [q.id, q]));
 
     let pool = [];
     let config;
+    let ids = [];
 
     if (mode === "review") {
-      const byId = new Map(state.questions.map((q) => [q.id, q]));
-      if (Array.isArray(overrides.questionIds) && overrides.questionIds.length) {
-        // "Repetir repaso": se repiten las mismas preguntas de la sesión de repaso.
-        pool = overrides.questionIds.map((id) => byId.get(id)).filter(Boolean);
+      if (Array.isArray(overrides.questionIds)) {
+        ids = normalizeIds(overrides.questionIds);
       } else {
         const failed = getFailedAnswers(state.lastResult);
         if (!failed.length) {
@@ -395,33 +436,33 @@
           syncUI();
           return;
         }
-        pool = failed.map((answer) => byId.get(answer.id)).filter(Boolean);
+        ids = normalizeIds(failed.map((answer) => answer.id));
       }
+      pool = ids.map((id) => byId.get(id)).filter(Boolean);
       if (!pool.length) {
-        showToast("No se han podido cargar las preguntas para repasar.");
+        showToast("Selecciona al menos una pregunta para repasar.");
         return;
       }
-      config = { decks: null, shuffleQuestions: false, shuffleOptions: useShuffleOptions };
+      config = {
+        questionIds: ids.slice(),
+        shuffleQuestions: false,
+        shuffleOptions: useShuffleOptions,
+      };
     } else {
-      const decks = readDecks(overrides.decks);
-      if (!decks.t1 && !decks.t2) {
-        showToast("Selecciona al menos un tema para empezar.");
+      ids = Array.isArray(overrides.questionIds) ? normalizeIds(overrides.questionIds) : selectedIds();
+      if (!ids.length) {
+        showToast("Selecciona al menos una diapositiva para empezar.");
         return;
       }
-      pool = state.questions.filter(
-        (q) => (q.deck === 1 && decks.t1) || (q.deck === 2 && decks.t2)
-      );
-      if (!pool.length) {
-        showToast("No hay preguntas disponibles con la selección actual.");
-        return;
-      }
+      pool = ids.map((id) => byId.get(id)).filter(Boolean);
       const useShuffleQuestions =
         overrides.shuffleQuestions !== undefined
           ? !!overrides.shuffleQuestions
           : state.settings.shuffleQuestions;
+      const chosenIds = pool.map((q) => q.id);
       if (useShuffleQuestions) shuffleArray(pool);
       config = {
-        decks: { t1: decks.t1, t2: decks.t2 },
+        questionIds: chosenIds,
         shuffleQuestions: useShuffleQuestions,
         shuffleOptions: useShuffleOptions,
       };
@@ -719,7 +760,8 @@
     els.statGrade.textContent = `${grade.toFixed(1).replace(".", ",")} / 10`;
 
     const metaChips = [];
-    metaChips.push(`Modo: ${MODE_LABELS[result.mode] || "Sesión"}`);
+    const modeLabel = (MODE_LABELS[result.mode] || "Sesión").replace(/^Modo\s+/i, "");
+    metaChips.push(`Modo: ${modeLabel.charAt(0).toUpperCase()}${modeLabel.slice(1)}`);
     if (typeof result.durationMs === "number") {
       metaChips.push(`Tiempo: ${formatDuration(result.durationMs)}`);
     }
@@ -840,25 +882,430 @@
     els.reviewToggleAllBtn.textContent = anyClosed ? "Contraer todas" : "Expandir todas";
   }
 
-  function repeatCurrentSession() {
+  function setDeckSelection(deck, enabled) {
+    const current = new Set(selectedIds());
+    state.questions.forEach((q) => {
+      if (q.deck !== deck) return;
+      if (enabled) current.add(q.id);
+      else current.delete(q.id);
+    });
+    state.settings.selected = state.questions.filter((q) => current.has(q.id)).map((q) => q.id);
+    saveSettings();
+    syncUI();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Selector de temas antes de empezar la sesión
+  // ---------------------------------------------------------------------------
+
+  function normalizeSearch(value) {
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function openTopicPicker(options) {
+    options = options || {};
+    const eligible = normalizeIds(options.eligible || allQuestionIds());
+    if (!eligible.length) {
+      showToast("No hay preguntas disponibles para esta selección.");
+      return;
+    }
+    const eligibleSet = new Set(eligible);
+    const initial = Array.isArray(options.initial) ? options.initial : eligible;
+    const selected = new Set(initial.filter((id) => eligibleSet.has(id)));
+    const action = options.action === "save" ? "save" : "start";
+    if (action === "start" && !MODE_LABELS[options.mode]) return;
+
+    state.picker = {
+      action,
+      mode: action === "start" ? options.mode : null,
+      eligible,
+      selected,
+      persist: options.persist !== false,
+      kicker: options.kicker || "Antes de empezar",
+      title: options.title || "¿Qué temas quieres que entren?",
+      description:
+        options.description ||
+        "Marca los bloques o diapositivas que quieres incluir. Solo se preguntará lo que dejes seleccionado.",
+      confirmLabel: options.confirmLabel || "Empezar",
+      footNote:
+        options.footNote || "La selección se guarda en este navegador para la próxima sesión.",
+    };
+
+    state.lastFocus = document.activeElement;
+    els.topicSearchInput.value = "";
+    renderTopicPicker();
+    els.topicModal.hidden = false;
+    document.documentElement.classList.add("has-modal");
+    window.requestAnimationFrame(() => {
+      const modal = els.topicModal.querySelector(".topic-modal");
+      if (modal) modal.focus({ preventScroll: true });
+    });
+  }
+
+  function closeTopicPicker(restoreFocus) {
+    const focusTarget = state.lastFocus;
+    state.picker = null;
+    state.lastFocus = null;
+    els.topicModal.hidden = true;
+    document.documentElement.classList.remove("has-modal");
+    if (restoreFocus && focusTarget && typeof focusTarget.focus === "function") {
+      focusTarget.focus({ preventScroll: true });
+    }
+  }
+
+  function getPickerGroups() {
+    const groups = getTopicGroups();
+    if (groups.length) return groups;
+    return [1, 2].map((deck) => ({
+      id: `deck-${deck}`,
+      deck,
+      title: `Tema ${deck}`,
+      description: "",
+      ids: state.questions.filter((q) => q.deck === deck).map((q) => q.id),
+    }));
+  }
+
+  function renderTopicPicker() {
+    const picker = state.picker;
+    if (!picker) return;
+    const eligibleSet = new Set(picker.eligible);
+    const byId = new Map(state.questions.map((q) => [q.id, q]));
+    const groups = getPickerGroups();
+    let html = "";
+
+    groups.forEach((group) => {
+      const ids = (group.ids || []).filter((id) => eligibleSet.has(id));
+      if (!ids.length) return;
+
+      const slides = ids
+        .map((id) => {
+          const q = byId.get(id);
+          if (!q) return "";
+          const info = getSlideInfo(id);
+          const searchText = normalizeSearch(
+            `Tema ${q.deck} diapositiva ${q.slide} ${q.title} ${info} ${group.title} ${id}`
+          );
+          return `
+            <label class="topic-slide" data-slide-id="${esc(id)}" data-search="${esc(searchText)}">
+              <input type="checkbox" data-topic-id="${esc(id)}" />
+              <span class="topic-check-ui" aria-hidden="true"></span>
+              <span class="topic-slide-num">Diapositiva ${esc(String(q.slide))}</span>
+              <span class="topic-slide-copy">
+                <strong>${esc(q.title)}</strong>
+                ${info ? `<small>${esc(info)}</small>` : ""}
+              </span>
+            </label>`;
+        })
+        .join("");
+
+      const first = byId.get(ids[0]);
+      const last = byId.get(ids[ids.length - 1]);
+      const range =
+        first && last
+          ? first.slide === last.slide
+            ? `Diapositiva ${first.slide}`
+            : `Diapositivas ${first.slide}–${last.slide}`
+          : "";
+
+      html += `
+        <section class="topic-group" data-group-id="${esc(group.id)}" aria-label="${esc(group.title)}">
+          <div class="topic-group-head">
+            <label class="topic-group-check">
+              <input type="checkbox" data-group-check="${esc(group.id)}" aria-label="Seleccionar todo el bloque: ${esc(group.title)}" />
+              <span class="topic-check-ui" aria-hidden="true"></span>
+            </label>
+            <div class="topic-group-copy">
+              <div class="topic-group-title">
+                <span class="topic-deck-badge">Tema ${esc(String(group.deck))}</span>
+                <h3>${esc(group.title)}</h3>
+                ${range ? `<span class="topic-range">${esc(range)}</span>` : ""}
+              </div>
+              ${group.description ? `<p>${esc(group.description)}</p>` : ""}
+            </div>
+            <span class="topic-group-count" data-group-count>0/${ids.length}</span>
+          </div>
+          <div class="topic-slide-list">${slides}</div>
+        </section>`;
+    });
+
+    els.topicList.innerHTML = html;
+    els.topicModalKicker.textContent = picker.kicker;
+    els.topicModalTitle.textContent = picker.title;
+    els.topicModalDesc.textContent = picker.description;
+    els.topicFootNote.textContent = picker.footNote;
+    els.topicSearchInput.placeholder = "Buscar diapositiva, tema o palabra clave…";
+    els.topicList.scrollTop = 0;
+    filterTopicList();
+    syncTopicPickerUI();
+  }
+
+  function filterTopicList() {
+    const picker = state.picker;
+    if (!picker) return;
+    const query = normalizeSearch(els.topicSearchInput.value);
+    let anyVisible = false;
+
+    els.topicList.querySelectorAll(".topic-group").forEach((groupEl) => {
+      let groupVisible = false;
+      groupEl.querySelectorAll(".topic-slide").forEach((row) => {
+        const matches = !query || (row.dataset.search || "").includes(query);
+        row.classList.toggle("is-hidden", !matches);
+        if (matches) groupVisible = true;
+      });
+      groupEl.classList.toggle("is-hidden", !groupVisible);
+      if (groupVisible) anyVisible = true;
+    });
+
+    els.topicEmpty.hidden = anyVisible;
+  }
+
+  function syncTopicPickerUI() {
+    const picker = state.picker;
+    if (!picker) return;
+    const byId = new Map(state.questions.map((q) => [q.id, q]));
+    let sel1 = 0;
+    let sel2 = 0;
+
+    els.topicList.querySelectorAll("[data-topic-id]").forEach((input) => {
+      const id = input.dataset.topicId;
+      const on = picker.selected.has(id);
+      input.checked = on;
+      const row = input.closest(".topic-slide");
+      if (row) row.classList.toggle("is-selected", on);
+      if (on) {
+        const q = byId.get(id);
+        if (q && q.deck === 1) sel1 += 1;
+        else if (q && q.deck === 2) sel2 += 1;
+      }
+    });
+
+    els.topicList.querySelectorAll(".topic-group").forEach((groupEl) => {
+      const inputs = Array.from(groupEl.querySelectorAll("[data-topic-id]"));
+      const total = inputs.length;
+      const chosen = inputs.filter((input) => picker.selected.has(input.dataset.topicId)).length;
+      const groupCheck = groupEl.querySelector("[data-group-check]");
+      if (groupCheck) {
+        groupCheck.checked = total > 0 && chosen === total;
+        groupCheck.indeterminate = chosen > 0 && chosen < total;
+      }
+      const count = groupEl.querySelector("[data-group-count]");
+      if (count) count.textContent = `${chosen}/${total}`;
+      groupEl.classList.toggle("has-selection", chosen > 0);
+    });
+
+    const totalSelected = sel1 + sel2;
+    const unit = picker.mode === "review" ? "pregunta" : "diapositiva";
+    els.topicSelectedCount.textContent =
+      totalSelected === 0
+        ? `Ninguna ${unit} seleccionada`
+        : plural(totalSelected, `${unit} seleccionada`, `${unit}s seleccionadas`);
+    els.topicSelectedBreakdown.textContent = `Tema 1: ${sel1} · Tema 2: ${sel2}`;
+    els.topicConfirmBtn.disabled = totalSelected === 0;
+    els.topicConfirmBtn.innerHTML = `${esc(picker.confirmLabel)} · ${plural(
+      totalSelected,
+      "pregunta",
+      "preguntas"
+    )} ${icon(ICONS.arrowRight)}`;
+  }
+
+  function setPickerSelection(ids, checked) {
+    const picker = state.picker;
+    if (!picker) return;
+    const eligibleSet = new Set(picker.eligible);
+    ids.forEach((id) => {
+      if (!eligibleSet.has(id)) return;
+      if (checked) picker.selected.add(id);
+      else picker.selected.delete(id);
+    });
+    syncTopicPickerUI();
+  }
+
+  function togglePickerGroup(groupId, checked) {
+    const picker = state.picker;
+    if (!picker) return;
+    const groupEl = Array.from(els.topicList.querySelectorAll(".topic-group")).find(
+      (el) => el.dataset.groupId === groupId
+    );
+    if (!groupEl) return;
+    const ids = Array.from(groupEl.querySelectorAll("[data-topic-id]")).map(
+      (input) => input.dataset.topicId
+    );
+    setPickerSelection(ids, checked);
+  }
+
+  function togglePickerDeck(deck) {
+    const picker = state.picker;
+    if (!picker) return;
+    const byId = new Map(state.questions.map((q) => [q.id, q]));
+    const ids = picker.eligible.filter((id) => {
+      const q = byId.get(id);
+      return q && q.deck === deck;
+    });
+    if (!ids.length) return;
+    const allSelected = ids.every((id) => picker.selected.has(id));
+    setPickerSelection(ids, !allSelected);
+  }
+
+  function confirmTopicPicker() {
+    const picker = state.picker;
+    if (!picker) return;
+    const chosen = picker.eligible.filter((id) => picker.selected.has(id));
+    if (!chosen.length) {
+      showToast("Selecciona al menos una pregunta para continuar.");
+      return;
+    }
+
+    if (picker.action === "save") {
+      state.settings.selected = chosen;
+      saveSettings();
+      closeTopicPicker(true);
+      syncUI();
+      showToast(`Selección guardada: ${plural(chosen.length, "pregunta", "preguntas")} para tu sesión.`);
+      return;
+    }
+
+    const mode = picker.mode;
+    const persist = picker.persist;
+    const shuffleOptions = state.settings.shuffleOptions;
+    closeTopicPicker(false);
+    if (persist) {
+      state.settings.selected = chosen;
+      saveSettings();
+      syncUI();
+    }
+    startSession(mode, { questionIds: chosen, shuffleOptions });
+  }
+
+  function openSelectionPicker() {
+    openTopicPicker({
+      action: "save",
+      eligible: allQuestionIds(),
+      initial: selectedIds(),
+      persist: true,
+      kicker: "Temario del examen",
+      title: "¿Qué diapositivas entran en tu examen?",
+      description:
+        "Marca los bloques o diapositivas que quieres preparar. Puedes ajustarlo cada vez que empieces un quiz; aquí lo dejas guardado para tu próxima sesión.",
+      confirmLabel: "Guardar selección",
+      footNote: "La selección se guarda en este navegador. Después elige modo estudio, examen o repaso.",
+    });
+  }
+
+  function openModePicker(mode) {
+    if (mode === "review") {
+      const failed = getFailedAnswers(state.lastResult);
+      const ids = normalizeIds(failed.map((answer) => answer.id));
+      if (!ids.length) {
+        showToast("No hay preguntas falladas para repasar. Completa antes una sesión de estudio o examen.");
+        syncUI();
+        return;
+      }
+      openTopicPicker({
+        action: "start",
+        mode: "review",
+        eligible: ids,
+        initial: ids,
+        persist: false,
+        kicker: "Antes de empezar · Modo repaso",
+        title: "¿Qué fallos quieres repasar?",
+        description:
+          "Estas son las preguntas que fallaste en tu última sesión. Elige cuáles quieres repasar ahora; las que dejes fuera no entrarán en este repaso.",
+        confirmLabel: "Repasar seleccionadas",
+        footNote: "El repaso no modifica tu selección guardada para estudio y examen.",
+      });
+      return;
+    }
+
+    const isExam = mode === "exam";
+    openTopicPicker({
+      action: "start",
+      mode,
+      eligible: allQuestionIds(),
+      initial: selectedIds(),
+      persist: true,
+      kicker: isExam ? "Antes de empezar · Modo examen" : "Antes de empezar · Modo estudio",
+      title: "¿Qué temas quieres que entren?",
+      description: isExam
+        ? "Marca los bloques o diapositivas que entrarán en este examen. Solo se preguntará lo que dejes seleccionado; las soluciones quedarán para el final."
+        : "Marca los bloques o diapositivas que quieres practicar. Solo se preguntará lo que dejes seleccionado y verás la corrección de cada pregunta al confirmarla.",
+      confirmLabel: isExam ? "Empezar examen" : "Empezar estudio",
+      footNote: "Tu selección se guarda para la próxima sesión. Puedes cambiarla cada vez que empieces un quiz.",
+    });
+  }
+
+  function openReviewFailedPicker() {
+    const failed = getFailedAnswers(state.lastResult).map((answer) => answer.id);
+    const ids = normalizeIds(failed);
+    if (!ids.length) {
+      showToast("No hay preguntas falladas para repasar.");
+      return;
+    }
+    openTopicPicker({
+      action: "start",
+      mode: "review",
+      eligible: ids,
+      initial: ids,
+      persist: false,
+      kicker: "Repasar falladas",
+      title: "¿Qué fallos quieres repasar?",
+      description:
+        "Elige las preguntas falladas que quieres volver a practicar. La corrección y la explicación serán inmediatas.",
+      confirmLabel: "Repasar seleccionadas",
+      footNote: "Solo afecta a este repaso; tu selección guardada de estudio y examen no cambia.",
+    });
+  }
+
+  function openRepeatPicker() {
     const result = state.lastResult;
     if (!result) {
       showToast("No hay ninguna sesión guardada para repetir.");
       return;
     }
+    const config = result.config || {};
+    const resultIds =
+      Array.isArray(config.questionIds) && config.questionIds.length
+        ? normalizeIds(config.questionIds)
+        : normalizeIds((result.answers || []).map((a) => a.id));
+    if (!resultIds.length) {
+      showToast("No se han podido recuperar las preguntas de esa sesión.");
+      return;
+    }
+
     if (result.mode === "review") {
-      const config = result.config || {};
-      startSession("review", {
-        questionIds: (result.answers || []).map((a) => a.id),
-        shuffleOptions: config.shuffleOptions,
+      openTopicPicker({
+        action: "start",
+        mode: "review",
+        eligible: resultIds,
+        initial: resultIds,
+        persist: false,
+        kicker: "Repetir repaso",
+        title: "¿Qué preguntas quieres repetir?",
+        description:
+          "Se han preseleccionado las preguntas de tu último repaso. Puedes desmarcar alguna antes de repetir.",
+        confirmLabel: "Repetir repaso",
+        footNote: "Solo afecta a este repaso; tu selección guardada de estudio y examen no cambia.",
       });
       return;
     }
-    const config = result.config || {};
-    startSession(result.mode, {
-      decks: readDecks(config.decks),
-      shuffleQuestions: config.shuffleQuestions,
-      shuffleOptions: config.shuffleOptions,
+
+    const modeName = result.mode === "exam" ? "examen" : "estudio";
+    openTopicPicker({
+      action: "start",
+      mode: result.mode,
+      eligible: allQuestionIds(),
+      initial: resultIds,
+      persist: true,
+      kicker: "Repetir sesión",
+      title: "¿Qué temas quieres repetir?",
+      description:
+        "Se han preseleccionado las preguntas de tu última sesión. Puedes ajustar los bloques o diapositivas antes de repetir.",
+      confirmLabel: `Repetir ${modeName}`,
+      footNote: "La selección que confirmes se guarda para la próxima sesión.",
     });
   }
 
@@ -925,16 +1372,9 @@
     els.guideBackHomeBtn2.addEventListener("click", () => showScreen("home"));
 
     // Filtros y aleatorización
-    els.filterT1.addEventListener("change", () => {
-      state.settings.t1 = els.filterT1.checked;
-      saveSettings();
-      syncUI();
-    });
-    els.filterT2.addEventListener("change", () => {
-      state.settings.t2 = els.filterT2.checked;
-      saveSettings();
-      syncUI();
-    });
+    els.filterT1.addEventListener("change", () => setDeckSelection(1, els.filterT1.checked));
+    els.filterT2.addEventListener("change", () => setDeckSelection(2, els.filterT2.checked));
+    els.openTopicsBtn.addEventListener("click", openSelectionPicker);
     els.shuffleQuestionsToggle.addEventListener("change", () => {
       state.settings.shuffleQuestions = els.shuffleQuestionsToggle.checked;
       saveSettings();
@@ -960,11 +1400,11 @@
       showToast("Barajar de nuevo activado: las preguntas se mezclarán al iniciar la sesión.");
     });
 
-    // Modos
+    // Modos: antes de empezar se eligen los temas que entran
     document.querySelectorAll("[data-start-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.disabled) return;
-        startSession(btn.dataset.startMode);
+        openModePicker(btn.dataset.startMode);
       });
     });
 
@@ -1014,12 +1454,39 @@
       if (event.target === els.quitModal) closeQuitModal(true);
     });
 
-    // Resultados
-    els.repeatFailedBtn.addEventListener("click", () => {
-      if (!state.lastResult) return;
-      startSession("review");
+    // Selector de temas antes de la sesión
+    els.topicCloseBtn.addEventListener("click", () => closeTopicPicker(true));
+    els.topicCancelBtn.addEventListener("click", () => closeTopicPicker(true));
+    els.topicConfirmBtn.addEventListener("click", confirmTopicPicker);
+    els.topicModal.addEventListener("click", (event) => {
+      if (event.target === els.topicModal) closeTopicPicker(true);
     });
-    els.repeatSameBtn.addEventListener("click", repeatCurrentSession);
+    els.topicSearchInput.addEventListener("input", filterTopicList);
+    els.topicSelectAllBtn.addEventListener("click", () => {
+      if (state.picker) setPickerSelection(state.picker.eligible, true);
+    });
+    els.topicSelectNoneBtn.addEventListener("click", () => {
+      if (state.picker) setPickerSelection(state.picker.eligible, false);
+    });
+    els.topicSelectT1Btn.addEventListener("click", () => togglePickerDeck(1));
+    els.topicSelectT2Btn.addEventListener("click", () => togglePickerDeck(2));
+    els.topicList.addEventListener("change", (event) => {
+      const target = event.target;
+      if (!target || typeof target.dataset !== "object") return;
+      if (target.dataset.topicId) {
+        const picker = state.picker;
+        if (!picker) return;
+        if (target.checked) picker.selected.add(target.dataset.topicId);
+        else picker.selected.delete(target.dataset.topicId);
+        syncTopicPickerUI();
+      } else if (target.dataset.groupCheck) {
+        togglePickerGroup(target.dataset.groupCheck, target.checked);
+      }
+    });
+
+    // Resultados
+    els.repeatFailedBtn.addEventListener("click", openReviewFailedPicker);
+    els.repeatSameBtn.addEventListener("click", openRepeatPicker);
     els.newSessionBtn.addEventListener("click", () => showScreen("home"));
     els.reviewTabFailed.addEventListener("click", () => setReviewFilter("failed"));
     els.reviewTabAll.addEventListener("click", () => setReviewFilter("all"));
@@ -1027,6 +1494,35 @@
 
     // Teclado global
     document.addEventListener("keydown", (event) => {
+      if (!els.topicModal.hidden) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeTopicPicker(true);
+          return;
+        }
+        if (event.key === "Tab") {
+          const focusables = Array.from(
+            els.topicModal.querySelectorAll(
+              'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => el.offsetParent !== null);
+          if (focusables.length) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (event.shiftKey) {
+              if (document.activeElement === first || !els.topicModal.contains(document.activeElement)) {
+                event.preventDefault();
+                last.focus();
+              }
+            } else if (document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        return;
+      }
+
       if (!els.quitModal.hidden) {
         if (event.key === "Escape") closeQuitModal(true);
         if (event.key === "Tab") {
@@ -1105,6 +1601,8 @@
       "statQuestions",
       "filterT1",
       "filterT2",
+      "openTopicsBtn",
+      "topicsSelectedNote",
       "shuffleQuestionsToggle",
       "shuffleOptionsToggle",
       "originalOrderBtn",
@@ -1160,6 +1658,23 @@
       "quitModal",
       "stayBtn",
       "leaveBtn",
+      "topicModal",
+      "topicModalKicker",
+      "topicModalTitle",
+      "topicModalDesc",
+      "topicCloseBtn",
+      "topicSearchInput",
+      "topicSelectAllBtn",
+      "topicSelectNoneBtn",
+      "topicSelectT1Btn",
+      "topicSelectT2Btn",
+      "topicSelectedCount",
+      "topicSelectedBreakdown",
+      "topicList",
+      "topicEmpty",
+      "topicFootNote",
+      "topicCancelBtn",
+      "topicConfirmBtn",
     ];
     ids.forEach((id) => {
       els[id] = document.getElementById(id);

@@ -9,18 +9,24 @@ Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificulta
 
 ## Funcionalidades
 
+- **Selector de temas antes de cada quiz**
+  - Antes de empezar cualquier sesión (estudio, examen o repaso) se abre un selector para elegir qué bloques o diapositivas entran.
+  - Los **86 diapositivas evaluables** están organizadas en **12 bloques temáticos** y cada una muestra su número de diapositiva y una frase sobre lo que trata.
+  - Selección por bloque (casilla de grupo con estado parcial), por diapositiva individual, búsqueda por texto y botones rápidos «Todo», «Nada», «Tema 1» y «Tema 2».
+  - Solo se pregunta lo seleccionado; la selección se guarda en el navegador y se recupera en la siguiente sesión.
+  - El repaso (preguntas falladas) y la repetición de una sesión reutilizan solo las preguntas que corresponden a ese repaso o sesión, sin modificar la selección guardada de estudio y examen.
 - **Tres modos de estudio**
   - **Estudio:** corrección inmediata con explicación tras confirmar cada respuesta.
   - **Examen:** sin pistas ni soluciones hasta finalizar; al terminar se muestran todas las soluciones.
   - **Repaso:** sesión centrada solo en las preguntas falladas de la última sesión.
 - **Aleatorización**
-  - Barajado de preguntas por defecto.
+  - Barajado de preguntas por defecto (dentro de la selección elegida).
   - Restauración del **orden original de PowerPoint** (Tema 1 y después Tema 2).
   - Barajado opcional de las 4 opciones conservando la respuesta correcta.
 - **Resultados**
   - Aciertos, fallos, porcentaje, nota orientativa sobre 10, aprobado/suspenso, desglose por tema, duración y fecha.
   - Listado de **preguntas falladas** y de **todas las soluciones**, con explicación.
-  - Repetición de falladas o de la sesión completa.
+  - Repetición de falladas o de la sesión completa, pasando de nuevo por el selector.
 - **Guía de consulta**
   - **Los 10 módulos ERP** del Tema 2 (SD, SCM, WMS, MP, GA/FA, CRM, PMO, HRM, TMS y BI): funciones, beneficios, diapositiva de origen y cuándo priorizarlos.
   - Taxonomía de módulos **transaccionales vs analíticos** e interconexión entre módulos.
@@ -44,8 +50,13 @@ erp-crm-quiz/
     ├── questions-t1.js
     ├── questions-t2.js
     ├── questions.js
+    ├── topics.js
     └── app.js
 ```
+
+- `questions-t*.js` contienen las 86 preguntas (una por diapositiva evaluable).
+- `topics.js` define los 12 bloques temáticos y el resumen de una línea de cada diapositiva que se muestra en el selector.
+- `questions.js` combina y expone las preguntas; `app.js` contiene la lógica de la aplicación.
 
 No requiere compilación ni dependencias: puede abrirse directamente o servirse como sitio estático.
 
