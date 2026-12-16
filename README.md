@@ -1,0 +1,66 @@
+# ERP-CRM Quiz · Plataforma de estudio
+
+Sitio web estático e interactivo para estudiar **ERP-CRM** mediante preguntas tipo test. Incluye **86 preguntas**: una por cada diapositiva evaluable de los dos temas del curso.
+
+- **Tema 1 · Introducció als ERP-CRM:** 47 preguntas (diapositivas 2–48).
+- **Tema 2 · Instal·lació i Configuració ERP-CRM:** 39 preguntas (diapositivas 2–40).
+
+Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificultad media-alta/alta y una explicación razonada.
+
+## Funcionalidades
+
+- **Tres modos de estudio**
+  - **Estudio:** corrección inmediata con explicación tras confirmar cada respuesta.
+  - **Examen:** sin pistas ni soluciones hasta finalizar; al terminar se muestran todas las soluciones.
+  - **Repaso:** sesión centrada solo en las preguntas falladas de la última sesión.
+- **Aleatorización**
+  - Barajado de preguntas por defecto.
+  - Restauración del **orden original de PowerPoint** (Tema 1 y después Tema 2).
+  - Barajado opcional de las 4 opciones conservando la respuesta correcta.
+- **Resultados**
+  - Aciertos, fallos, porcentaje, nota orientativa sobre 10, aprobado/suspenso, desglose por tema, duración y fecha.
+  - Listado de **preguntas falladas** y de **todas las soluciones**, con explicación.
+  - Repetición de falladas o de la sesión completa.
+- **Interfaz**
+  - Diseño adaptable a móvil, tableta y escritorio.
+  - Modo claro y modo oscuro persistentes.
+  - Progreso, contador de pregunta, atajos de teclado (1–4 / A–D, Enter, flechas) y guardado del último resultado en `localStorage`.
+
+## Estructura
+
+```text
+erp-crm-quiz/
+├── index.html
+├── assets/
+│   └── favicon.svg
+├── css/
+│   └── styles.css
+└── js/
+    ├── questions-t1.js
+    ├── questions-t2.js
+    ├── questions.js
+    └── app.js
+```
+
+No requiere compilación ni dependencias: puede abrirse directamente o servirse como sitio estático.
+
+## Uso local
+
+```bash
+cd erp-crm-quiz
+python -m http.server 4173
+```
+
+Abrir `http://127.0.0.1:4173/`.
+
+## Publicación
+
+El sitio está publicado con **GitHub Pages** en:
+
+**https://lorddarkness767.github.io/erp-crm-quiz/**
+
+## Notas
+
+- Las preguntas se basan exclusivamente en el contenido de las dos presentaciones del curso; las explicaciones se complementan con conocimiento general de ERP-CRM.
+- Se excluyen portadas, índices, separadores y diapositivas sin contenido evaluable.
+- Las preguntas son material de estudio no oficial y pueden contener erratas; se recomienda contrastar con los apuntes y las diapositivas originales.

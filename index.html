@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ERP-CRM Quiz · Plataforma de estudio</title>
+    <meta
+      name="description"
+      content="Plataforma interactiva para estudiar ERP-CRM con 86 preguntas tipo test: una por cada diapositiva evaluable del Tema 1 y el Tema 2. Modo estudio, examen y repaso."
+    />
+    <meta name="theme-color" content="#f3f6fc" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app">Saltar al contenido principal</a>
+
+    <!-- Icon sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+      <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </symbol>
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M11 18l-6-6 6-6" />
+      </symbol>
+      <symbol id="icon-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+      </symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 19.5z" />
+      </symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" />
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4a2 2 0 0 0 2 4M17 6h3a2 2 0 0 1-2 4" />
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" />
+      </symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18M7 16v-5M12 16V8M17 16v-8" />
+      </symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 2 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5" />
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </symbol>
+      <symbol id="icon-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3-1.9 5.8L4 10.7l6.1 1.9L12 18.5l1.9-5.9L20 10.7l-6.1-1.9L12 3zM5 3v4M3 5h4M19 17v4M17 19h4" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="#" id="brandHome" aria-label="ERP-CRM Quiz, volver al inicio">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none">
+                <rect x="7" y="8" width="26" height="6" rx="2" fill="currentColor" opacity=".95" />
+                <rect x="7" y="17" width="16" height="6" rx="2" fill="currentColor" opacity=".75" />
+                <rect x="7" y="26" width="21" height="6" rx="2" fill="currentColor" opacity=".55" />
+                <path d="m25 19 3.2 3.2L34 16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="brand-copy">
+              <span class="brand-title">ERP<span>·</span>CRM <em>Quiz</em></span>
+              <span class="brand-sub">Plataforma de estudio</span>
+            </span>
+          </a>
+          <div class="topbar-actions">
+            <span class="topbar-pill" id="topbarPill" hidden></span>
+            <button class="icon-btn" id="themeToggle" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
+              <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+              <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="app">
+        <!-- ===================== HOME ===================== -->
+        <section id="screen-home" class="screen active" aria-labelledby="homeTitle">
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Tema 1 y Tema 2 · ERP-CRM</span>
+              <h1 id="homeTitle">Convierte el temario en <span class="gradient-text">preguntas que sí importan.</span></h1>
+              <p class="hero-lead">
+                86 preguntas de dificultad media-alta, una por cada diapositiva evaluable de los dos
+                PowerPoint. Practica, detecta tus fallos y llega al examen con el temario dominado.
+              </p>
+              <div class="hero-stats">
+                <div class="hero-stat"><strong id="statQuestions">86</strong><span>preguntas</span></div>
+                <div class="hero-stat"><strong>2</strong><span>temas</span></div>
+                <div class="hero-stat"><strong>3</strong><span>modos de estudio</span></div>
+                <div class="hero-stat"><strong>100%</strong><span>gratis y sin registro</span></div>
+              </div>
+              <div class="hero-actions">
+                <a href="#modes" class="btn btn-primary btn-lg">Elegir modo de estudio <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+                <button class="btn btn-ghost btn-lg" id="heroLastResultBtn" type="button" hidden>Ver último resultado</button>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-glow"></div>
+              <div class="mock-card mock-card-main">
+                <div class="mock-top">
+                  <span class="mock-tag">Tema 1 · Diapositiva 3</span>
+                  <span class="mock-tag mock-tag-soft">Media-alta</span>
+                </div>
+                <p class="mock-q">¿Qué característica del ERP permite implantarlo por fases?</p>
+                <div class="mock-option mock-option-correct"><span>A</span> Modularidad</div>
+                <div class="mock-option"><span>B</span> Centralización</div>
+                <div class="mock-option"><span>C</span> Escalabilidad</div>
+                <div class="mock-option"><span>D</span> Automatización</div>
+              </div>
+              <div class="mock-card mock-card-float mock-card-float-1">
+                <span class="mock-icon">✓</span>
+                <div><strong>¡Correcto!</strong><small>Explicación al instante</small></div>
+              </div>
+              <div class="mock-card mock-card-float mock-card-float-2">
+                <div class="mock-ring"><span>86</span></div>
+                <div><strong>Preguntas</strong><small>1 por diapositiva</small></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Setup -->
+          <section class="setup card" id="setup" aria-labelledby="setupTitle">
+            <div class="setup-head">
+              <div>
+                <span class="section-kicker">Configura tu sesión</span>
+                <h2 id="setupTitle">Tú eliges qué y cómo practicar</h2>
+              </div>
+              <div class="session-summary" id="sessionSummary">86 preguntas · Tema 1 y Tema 2</div>
+            </div>
+            <div class="setup-grid">
+              <div class="setup-block">
+                <span class="setup-label">Temario</span>
+                <div class="check-grid">
+                  <label class="check-card">
+                    <input type="checkbox" id="filterT1" checked />
+                    <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+                    <span class="check-copy"><strong>Tema 1</strong><small>Introducción a ERP-CRM · 47 preguntas</small></span>
+                  </label>
+                  <label class="check-card">
+                    <input type="checkbox" id="filterT2" checked />
+                    <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+                    <span class="check-copy"><strong>Tema 2</strong><small>Instalación y configuración · 39 preguntas</small></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setup-block">
+                <span class="setup-label">Aleatorización</span>
+                <label class="switch-row">
+                  <span class="switch-copy"><strong>Mezclar preguntas</strong><small>Orden aleatorio al iniciar la sesión</small></span>
+                  <span class="switch"><input type="checkbox" id="shuffleQuestionsToggle" /><span class="switch-slider"></span></span>
+                </label>
+                <label class="switch-row">
+                  <span class="switch-copy"><strong>Mezclar opciones</strong><small>Baraja A, B, C y D en cada pregunta</small></span>
+                  <span class="switch"><input type="checkbox" id="shuffleOptionsToggle" /><span class="switch-slider"></span></span>
+                </label>
+                <div class="order-tools">
+                  <button class="btn btn-ghost btn-sm" id="originalOrderBtn" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Orden original
+                  </button>
+                  <button class="btn btn-ghost btn-sm" id="reshuffleBtn" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg> Barajar de nuevo
+                  </button>
+                </div>
+                <p class="order-status" id="orderStatus">Orden aleatorio activo: las preguntas se mezclarán al iniciar.</p>
+              </div>
+            </div>
+          </section>
+          <!-- Modes -->
+          <section class="modes" id="modes" aria-labelledby="modesTitle">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">Tres formas de estudiar</span>
+                <h2 id="modesTitle">Elige tu modo de práctica</h2>
+              </div>
+              <p>Cada modo usa los temas seleccionados arriba. El repaso se alimenta de los fallos de tu última sesión.</p>
+            </div>
+
+            <div class="mode-grid">
+              <article class="mode-card mode-study" data-mode="study">
+                <div class="mode-card-top">
+                  <span class="mode-icon" aria-hidden="true"><svg class="icon"><use href="#icon-book"></use></svg></span>
+                  <span class="mode-tag">Recomendado para empezar</span>
+                </div>
+                <h3>Modo estudio</h3>
+                <p class="mode-desc">
+                  Responde una pregunta cada vez y descubre al instante si has acertado, con la
+                  explicación completa antes de continuar.
+                </p>
+                <ul class="mode-features">
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Corrección inmediata</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Explicación tras cada respuesta</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Ideal para aprender el temario</li>
+                </ul>
+                <div class="mode-foot">
+                  <span class="mode-count" id="modeStudyCount">86 preguntas disponibles</span>
+                  <button class="btn btn-primary mode-start" type="button" data-start-mode="study">
+                    Empezar estudio <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                  </button>
+                </div>
+              </article>
+
+              <article class="mode-card mode-exam" data-mode="exam">
+                <div class="mode-card-top">
+                  <span class="mode-icon" aria-hidden="true"><svg class="icon"><use href="#icon-target"></use></svg></span>
+                  <span class="mode-tag">Simulación de examen</span>
+                </div>
+                <h3>Modo examen</h3>
+                <p class="mode-desc">
+                  Responde sin pistas ni correcciones. Al terminar verás tu nota, tus estadísticas y
+                  todas las soluciones explicadas.
+                </p>
+                <ul class="mode-features">
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Sin feedback durante la prueba</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Soluciones solo al final</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Estadísticas completas</li>
+                </ul>
+                <div class="mode-foot">
+                  <span class="mode-count" id="modeExamCount">86 preguntas disponibles</span>
+                  <button class="btn btn-primary mode-start" type="button" data-start-mode="exam">
+                    Empezar examen <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                  </button>
+                </div>
+              </article>
+
+              <article class="mode-card mode-review" data-mode="review">
+                <div class="mode-card-top">
+                  <span class="mode-icon" aria-hidden="true"><svg class="icon"><use href="#icon-refresh"></use></svg></span>
+                  <span class="mode-tag">Solo tus fallos</span>
+                </div>
+                <h3>Modo repaso</h3>
+                <p class="mode-desc">
+                  Vuelve sobre las preguntas que fallaste en tu última sesión. Refuerza justo los
+                  puntos débiles antes del examen.
+                </p>
+                <ul class="mode-features">
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Solo preguntas falladas</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Corrección y explicación inmediatas</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Se actualiza tras cada sesión</li>
+                </ul>
+                <p class="mode-note" id="reviewModeNote"></p>
+                <div class="mode-foot">
+                  <span class="mode-count" id="modeReviewCount">Sin fallos pendientes</span>
+                  <button class="btn btn-primary mode-start" type="button" data-start-mode="review" disabled>
+                    Repasar falladas <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Coverage -->
+          <section class="coverage card" aria-labelledby="coverageTitle">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">Contenido verificado</span>
+                <h2 id="coverageTitle">Cobertura completa del temario</h2>
+              </div>
+              <p>Una pregunta por cada diapositiva evaluable de los dos temas, con cuatro opciones y una única respuesta correcta.</p>
+            </div>
+            <div class="coverage-grid">
+              <div class="coverage-tile">
+                <strong>47</strong>
+                <span class="coverage-label">Tema 1</span>
+                <small>Diapositivas 2–48 · Introducció als ERP-CRM</small>
+              </div>
+              <div class="coverage-tile">
+                <strong>39</strong>
+                <span class="coverage-label">Tema 2</span>
+                <small>Diapositivas 2–40 · Instal·lació i Configuració ERP-CRM</small>
+              </div>
+              <div class="coverage-tile">
+                <strong>86</strong>
+                <span class="coverage-label">Preguntas totales</span>
+                <small>Dificultad media-alta y alta</small>
+              </div>
+              <div class="coverage-tile">
+                <strong>4</strong>
+                <span class="coverage-label">Opciones por pregunta</span>
+                <small>Siempre una sola respuesta correcta</small>
+              </div>
+            </div>
+            <ul class="coverage-points">
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Portadas excluidas: se evalúan las diapositivas 2–48 del Tema 1 y 2–40 del Tema 2.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Distractoras plausibles y explicaciones ampliadas con fundamentos generales de ERP-CRM.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Puedes mezclar preguntas y opciones o recuperar el orden original del PowerPoint.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Tu último resultado y tus preferencias se guardan solo en este navegador.</li>
+            </ul>
+          </section>
+        </section>
+
+        <!-- ===================== QUIZ ===================== -->
+        <section id="screen-quiz" class="screen" aria-labelledby="quizQuestion">
+          <div class="quiz-wrap">
+            <div class="quiz-top card">
+              <div class="quiz-top-row">
+                <div class="quiz-mode-info">
+                  <span class="mode-pill" id="quizModePill">Modo estudio</span>
+                  <span class="quiz-topic" id="quizTopic">Tema 1 · Introducción a los ERP-CRM</span>
+                </div>
+                <div class="quiz-top-actions">
+                  <span class="quiz-counter" id="quizCounter">Pregunta 1 de 86</span>
+                  <button class="btn btn-ghost btn-sm" id="quitQuizBtn" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> Salir
+                  </button>
+                </div>
+              </div>
+              <div
+                class="progress"
+                id="quizProgress"
+                role="progressbar"
+                aria-label="Progreso de la sesión"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <span class="progress-bar" id="quizProgressBar"></span>
+              </div>
+              <div class="quiz-progress-meta">
+                <span id="quizProgressLabel">Progreso: 0%</span>
+                <span id="quizScoreLive">Aciertos: 0</span>
+              </div>
+            </div>
+
+            <article class="question-card card" id="questionCard">
+              <div class="question-meta">
+                <span class="meta-chip meta-source" id="questionSource">Tema 1 · Diapositiva 2</span>
+                <span class="meta-chip meta-diff" id="questionDifficulty">Media-alta</span>
+                <span class="meta-chip meta-topic" id="questionTitle">Título del apartado</span>
+              </div>
+              <h1 class="question-text" id="quizQuestion">Cargando pregunta…</h1>
+              <div class="options" id="optionsList" role="radiogroup" aria-labelledby="quizQuestion"></div>
+
+              <div class="feedback" id="feedbackPanel" hidden aria-live="polite">
+                <div class="feedback-head">
+                  <span class="feedback-icon" id="feedbackIcon" aria-hidden="true"></span>
+                  <div class="feedback-copy">
+                    <strong id="feedbackTitle"></strong>
+                    <span id="feedbackSubtitle"></span>
+                  </div>
+                </div>
+                <div class="feedback-explanation" id="feedbackExplanation"></div>
+              </div>
+
+              <div class="question-actions">
+                <p class="question-hint" id="questionHint">
+                  Selecciona una opción y pulsa «Confirmar respuesta». También puedes usar las teclas 1–4.
+                </p>
+                <div class="question-buttons">
+                  <button class="btn btn-primary btn-lg" id="confirmAnswerBtn" type="button" disabled>
+                    Confirmar respuesta
+                  </button>
+                  <button class="btn btn-primary btn-lg" id="nextQuestionBtn" type="button" hidden>
+                    Siguiente pregunta <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================== RESULTS ===================== -->
+        <section id="screen-results" class="screen" aria-labelledby="resultsTitle">
+          <div class="results-wrap">
+            <section class="results-hero card">
+              <div class="results-head">
+                <div>
+                  <span class="eyebrow" id="resultsEyebrow"><span class="eyebrow-dot"></span> Resultado de la sesión</span>
+                  <h1 id="resultsTitle">Resultado final</h1>
+                  <p class="results-subtitle" id="resultsSubtitle"></p>
+                </div>
+                <span class="verdict-badge" id="finalVerdict">Aprobado</span>
+              </div>
+
+              <div class="score-layout">
+                <div class="score-ring" id="scoreRing" style="--pct: 0">
+                  <div class="score-ring-inner">
+                    <strong id="scorePercent">0%</strong>
+                    <span>de acierto</span>
+                  </div>
+                </div>
+                <div class="score-side">
+                  <div class="score-stats">
+                    <div class="stat-card stat-correct">
+                      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                      <div><span>Correctas</span><strong id="statCorrect">0</strong></div>
+                    </div>
+                    <div class="stat-card stat-wrong">
+                      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#icon-x"></use></svg></span>
+                      <div><span>Incorrectas</span><strong id="statIncorrect">0</strong></div>
+                    </div>
+                    <div class="stat-card stat-total">
+                      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#icon-list"></use></svg></span>
+                      <div><span>Preguntas</span><strong id="statTotal">0</strong></div>
+                    </div>
+                    <div class="stat-card stat-grade">
+                      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#icon-trophy"></use></svg></span>
+                      <div><span>Nota orientativa</span><strong id="statGrade">0,0 / 10</strong></div>
+                    </div>
+                  </div>
+                  <div class="results-meta" id="resultsMeta"></div>
+                </div>
+              </div>
+
+              <div class="results-actions">
+                <button class="btn btn-primary btn-lg" id="repeatFailedBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+                  <span id="repeatFailedLabel">Repasar falladas</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" id="repeatSameBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg> Repetir sesión
+                </button>
+                <button class="btn btn-ghost btn-lg" id="newSessionBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> Nueva sesión
+                </button>
+              </div>
+            </section>
+
+            <section class="review-section card" id="reviewSection" aria-labelledby="reviewTitle">
+              <div class="review-head">
+                <div>
+                  <span class="section-kicker">Revisión detallada</span>
+                  <h2 id="reviewTitle">Preguntas falladas</h2>
+                </div>
+                <div class="review-tools">
+                  <div class="review-tabs" role="tablist" aria-label="Filtrar revisión">
+                    <button class="review-tab active" id="reviewTabFailed" type="button" role="tab" aria-selected="true" data-review="failed">
+                      Falladas
+                    </button>
+                    <button class="review-tab" id="reviewTabAll" type="button" role="tab" aria-selected="false" data-review="all">
+                      Todas las soluciones
+                    </button>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="reviewToggleAllBtn" type="button">Expandir todas</button>
+                </div>
+              </div>
+              <div class="review-list" id="reviewList"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span>ERP<span class="footer-dot">·</span>CRM Quiz · Material de estudio no oficial basado en los temas del curso.</span>
+          <span class="footer-meta">86 preguntas · 2 temas · 3 modos · <a href="https://github.com/LordDarkness767/erp-crm-quiz" target="_blank" rel="noopener">Código en GitHub</a></span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <div class="modal-overlay" id="quitModal" hidden>
+      <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="quitTitle" aria-describedby="quitText">
+        <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+        <h2 id="quitTitle">¿Salir de la sesión?</h2>
+        <p id="quitText">Se perderá el progreso de esta sesión. Tu último resultado guardado no cambiará.</p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="stayBtn" type="button">Seguir practicando</button>
+          <button class="btn btn-danger" id="leaveBtn" type="button">Salir al inicio</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/questions-t1.js"></script>
+    <script src="js/questions-t2.js"></script>
+    <script src="js/questions.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
