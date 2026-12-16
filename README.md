@@ -21,6 +21,11 @@ Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificulta
   - Aciertos, fallos, porcentaje, nota orientativa sobre 10, aprobado/suspenso, desglose por tema, duración y fecha.
   - Listado de **preguntas falladas** y de **todas las soluciones**, con explicación.
   - Repetición de falladas o de la sesión completa.
+- **Guía de consulta**
+  - **Los 10 módulos ERP** del Tema 2 (SD, SCM, WMS, MP, GA/FA, CRM, PMO, HRM, TMS y BI): funciones, beneficios, diapositiva de origen y cuándo priorizarlos.
+  - Taxonomía de módulos **transaccionales vs analíticos** e interconexión entre módulos.
+  - **Tipos de ERP-CRM**: por adaptabilidad (horizontal/vertical), distribución (on-premise/cloud), instalación (monolítica/cliente-servidor/nube) y licencia (propietaria, código abierto, SaaS, freemium, perpetua).
+  - **Escenarios de decisión**, criterios de selección, comparativa de soluciones de referencia (SAP, Dynamics 365, Oracle, Odoo, Salesforce, HubSpot, Zoho, SuiteCRM) y ERP vs CRM.
 - **Interfaz**
   - Diseño adaptable a móvil, tableta y escritorio.
   - Modo claro y modo oscuro persistentes.
@@ -61,6 +66,7 @@ El sitio está publicado con **GitHub Pages** en:
 
 ## Notas
 
-- Las preguntas se basan exclusivamente en el contenido de las dos presentaciones del curso; las explicaciones se complementan con conocimiento general de ERP-CRM.
+- Las preguntas y la guía se basan en el contenido de las dos presentaciones del curso; las explicaciones y recomendaciones «cuándo elegirlo» se complementan con conocimiento general de ERP-CRM.
+- En el Tema 2, **MP** aparece como *Manufacturing Process* (no *Master Production / Materials Planning*); la guía recoge ese matiz.
 - Se excluyen portadas, índices, separadores y diapositivas sin contenido evaluable.
 - Las preguntas son material de estudio no oficial y pueden contener erratas; se recomienda contrastar con los apuntes y las diapositivas originales.

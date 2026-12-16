@@ -6,7 +6,7 @@
     <title>ERP-CRM Quiz · Plataforma de estudio</title>
     <meta
       name="description"
-      content="Plataforma interactiva para estudiar ERP-CRM con 86 preguntas tipo test: una por cada diapositiva evaluable del Tema 1 y el Tema 2. Modo estudio, examen y repaso."
+      content="Plataforma interactiva para estudiar ERP-CRM con 86 preguntas tipo test: una por cada diapositiva evaluable del Tema 1 y el Tema 2. Modo estudio, examen, repaso y guía de módulos y tipos de ERP-CRM."
     />
     <meta name="theme-color" content="#f3f6fc" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -108,6 +108,10 @@
           </a>
           <div class="topbar-actions">
             <span class="topbar-pill" id="topbarPill" hidden></span>
+            <button class="topbar-link" id="guideNavBtn" type="button" aria-label="Abrir la guía de módulos y tipos de ERP-CRM">
+              <svg class="icon" aria-hidden="true"><use href="#icon-book"></use></svg>
+              <span>Guía</span>
+            </button>
             <button class="icon-btn" id="themeToggle" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
               <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
               <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
@@ -292,6 +296,32 @@
             </div>
           </section>
 
+          <!-- Guide CTA -->
+          <section class="guide-cta card" aria-labelledby="guideCtaTitle">
+            <div class="guide-cta-copy">
+              <span class="section-kicker">Guía de consulta</span>
+              <h2 id="guideCtaTitle">Los 10 módulos ERP y los tipos de ERP-CRM, explicados</h2>
+              <p>
+                Confirmado: los módulos SD, SCM, WMS, MP, PMO, HRM, TMS y BI aparecen en el Tema 2,
+                junto con GA/FA y CRM. Consulta qué hace cada uno, cuándo priorizarlo y qué tipo de
+                ERP-CRM elegir según adaptabilidad, instalación, despliegue y licencia.
+              </p>
+              <div class="guide-cta-chips" aria-label="Módulos incluidos en la guía">
+                <span>SD</span><span>SCM</span><span>WMS</span><span>MP</span><span>GA/FA</span>
+                <span>CRM</span><span>PMO</span><span>HRM</span><span>TMS</span><span>BI</span>
+              </div>
+              <button class="btn btn-primary" id="guideHomeBtn" type="button">
+                Abrir la guía completa
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+              </button>
+            </div>
+            <div class="guide-cta-side" aria-hidden="true">
+              <div class="guide-cta-stat"><strong>10</strong><span>módulos del Tema 2</span></div>
+              <div class="guide-cta-stat"><strong>4</strong><span>ejes para clasificar un ERP-CRM</span></div>
+              <div class="guide-cta-stat"><strong>8</strong><span>soluciones de referencia</span></div>
+            </div>
+          </section>
+
           <!-- Coverage -->
           <section class="coverage card" aria-labelledby="coverageTitle">
             <div class="section-head">
@@ -330,6 +360,624 @@
               <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Tu último resultado y tus preferencias se guardan solo en este navegador.</li>
             </ul>
           </section>
+        </section>
+
+        <!-- ===================== GUÍA ===================== -->
+        <section id="screen-guide" class="screen" aria-labelledby="guideTitle">
+          <div class="guide">
+            <div class="guide-hero card">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Guía de consulta · basada en las presentaciones</span>
+              <h1 id="guideTitle">Módulos ERP y <span class="gradient-text">tipos de ERP-CRM</span></h1>
+              <p class="guide-lead">
+                Qué módulos existen en el temario, qué hace cada uno y cuándo conviene priorizarlo.
+                Después, los cuatro ejes para clasificar un ERP-CRM (adaptabilidad, distribución,
+                instalación y licencia) y qué opción encaja mejor en cada caso.
+              </p>
+              <div class="guide-actions">
+                <button class="btn btn-primary" id="guidePracticeBtn" type="button">
+                  Ir a practicar
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </button>
+                <button class="btn btn-ghost" id="guideBackHomeBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+                  Volver al inicio
+                </button>
+              </div>
+              <p class="guide-source">
+                <strong>Fuentes:</strong> Tema 2, diapositivas 2–19 (instalación, módulos y taxonomía) y
+                Tema 1, diapositivas 22–31 (criterios de selección, tipos y licencias). Las
+                recomendaciones «cuándo elegirlo» son una síntesis orientativa a partir de esos criterios.
+              </p>
+            </div>
+
+            <nav class="guide-toc card" aria-label="Índice de la guía">
+              <span class="guide-toc-label">Ir a:</span>
+              <a href="#guia-modulos">Módulos ERP</a>
+              <a href="#guia-tipos">Tipos de ERP-CRM</a>
+              <a href="#guia-cuando">Cuándo elegir cada uno</a>
+              <a href="#guia-proveedores">Soluciones de referencia</a>
+              <a href="#guia-erp-crm">ERP vs CRM</a>
+            </nav>
+
+            <!-- Módulos -->
+            <section class="guide-section card" id="guia-modulos" aria-labelledby="guiaModulosTitle">
+              <div class="section-head">
+                <div>
+                  <span class="section-kicker">Tema 2 · Diapositivas 7–19</span>
+                  <h2 id="guiaModulosTitle">Los 10 módulos que salen en las presentaciones</h2>
+                </div>
+                <p>Una arquitectura modular permite instalarlos por fases, pero todos comparten datos: lo que pasa en un módulo actualiza los demás.</p>
+              </div>
+
+              <div class="confirm-banner" role="note">
+                <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+                <div>
+                  <strong>Sí aparecen los 8 que mencionas… y el tema añade 2 más.</strong>
+                  <p>
+                    Los ocho (SD, SCM, WMS, MP, PMO, HRM, TMS y BI) están en las diapositivas 7–17
+                    del Tema 2. Las presentaciones incluyen además <strong>GA/FA</strong> (Contabilidad
+                    y Finanzas) y <strong>CRM</strong> (Relación con los clientes): en total,
+                    <strong>10 módulos</strong>.
+                  </p>
+                  <details class="confirm-more">
+                    <summary>Ver nombres completos y matiz sobre MP</summary>
+                    <p>
+                      En el tema, <strong>MP = Manufacturing Process</strong> (producción), no
+                      <em>Master Production / Materials Planning</em>. El resto de siglas desarrolladas:
+                      PMO = <em>Project Mgmt. Office</em>; BI = <em>Business Intelligence</em>;
+                      TMS = <em>Transportation Mgmt. System</em>; WMS = <em>Warehouse Mgmt. System</em>;
+                      HRM = <em>Human Res. Mgmt.</em>; SD = <em>Sales &amp; Distribution</em>;
+                      SCM = <em>Supply Chain Management</em>.
+                    </p>
+                  </details>
+                </div>
+              </div>
+
+              <div class="module-grid">
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">SD</span>
+                    <div>
+                      <h3>Ventas</h3>
+                      <span class="module-en">Sales &amp; Distribution</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 8</span>
+                  </div>
+                  <ul>
+                    <li>Gestión de clientes, presupuestos y pedidos.</li>
+                    <li>Seguimiento del ciclo de venta y facturación.</li>
+                    <li>Informes de ventas.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> tu operativa comercial va de presupuesto a pedido, entrega y factura.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">SCM</span>
+                    <div>
+                      <h3>Proveedores</h3>
+                      <span class="module-en">Supply Chain Management</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 9</span>
+                  </div>
+                  <ul>
+                    <li>Gestión de proveedores y solicitudes de compra.</li>
+                    <li>Recepción de mercancías y control de pagos.</li>
+                    <li>Optimización de inventarios e informes de compras.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> dependes de compras recurrentes y quieres reducir costes y riesgos de suministro.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">WMS</span>
+                    <div>
+                      <h3>Almacenes</h3>
+                      <span class="module-en">Warehouse Mgmt. System</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 10</span>
+                  </div>
+                  <ul>
+                    <li>Inventarios, recepción y expedición de mercancías.</li>
+                    <li>Ubicación y seguimiento de productos y control de stock.</li>
+                    <li>Informes de inventario.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> gestionas almacén, varias ubicaciones o necesitas precisión de stock y menos pérdidas.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">MP</span>
+                    <div>
+                      <h3>Producción</h3>
+                      <span class="module-en">Manufacturing Process</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 11</span>
+                  </div>
+                  <ul>
+                    <li>Planificación de producción y programación de tareas.</li>
+                    <li>Control de procesos, seguimiento y control de planta.</li>
+                    <li>Informes de producción.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> fabricas y necesitas planificar planta, cargas de trabajo y calidad.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">GA/FA</span>
+                    <div>
+                      <h3>Contabilidad y Finanzas</h3>
+                      <span class="module-en">General Accounting / Finance</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 12</span>
+                  </div>
+                  <ul>
+                    <li>Gestión de cuentas y facturas.</li>
+                    <li>Control de caja: pagos y cobros; conciliación bancaria.</li>
+                    <li>Informes financieros.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> es el núcleo contable y financiero; suele ser de los primeros módulos en cualquier empresa.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">CRM</span>
+                    <div>
+                      <h3>Relación con los clientes</h3>
+                      <span class="module-en">Customer Relationship Management</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 13</span>
+                  </div>
+                  <ul>
+                    <li>Contactos e interacciones; campañas de marketing.</li>
+                    <li>Atención al cliente y servicio postventa.</li>
+                    <li>Informes de rendimiento.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> tu negocio depende de captar, atender y fidelizar clientes.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">PMO</span>
+                    <div>
+                      <h3>Gestión de proyectos</h3>
+                      <span class="module-en">Project Mgmt. Office</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 14</span>
+                  </div>
+                  <ul>
+                    <li>Planificación de proyectos y asignación de recursos.</li>
+                    <li>Seguimiento del progreso y control presupuestario.</li>
+                    <li>Informes de seguimiento.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> trabajas por proyectos (consultoría, construcción, servicios, I+D) y necesitas entregas puntuales.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">HRM</span>
+                    <div>
+                      <h3>Recursos Humanos</h3>
+                      <span class="module-en">Human Res. Mgmt.</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 15</span>
+                  </div>
+                  <ul>
+                    <li>Nóminas y gestión de personal.</li>
+                    <li>Reclutamiento y selección; formación y desarrollo.</li>
+                    <li>Informes de RRHH.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> crece la plantilla, hay turnos o nóminas y quieres cumplir la normativa laboral.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">TMS</span>
+                    <div>
+                      <h3>Logística</h3>
+                      <span class="module-en">Transportation Mgmt. System</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 16</span>
+                  </div>
+                  <ul>
+                    <li>Planificación del transporte y gestión de flotas.</li>
+                    <li>Seguimiento de envíos y control de costes.</li>
+                    <li>Informes de logística.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> tienes flota propia, reparto, distribución o envíos que necesitan visibilidad.</p>
+                </article>
+
+                <article class="module-card">
+                  <div class="module-card-head">
+                    <span class="module-acronym">BI</span>
+                    <div>
+                      <h3>Inteligencia de Negocio</h3>
+                      <span class="module-en">Business Intelligence</span>
+                    </div>
+                    <span class="module-slide">T2 · d. 17</span>
+                  </div>
+                  <ul>
+                    <li>Análisis de datos y generación de informes.</li>
+                    <li>Cuadros de mando y visualización.</li>
+                    <li>Apoyo a la toma de decisiones.</li>
+                  </ul>
+                  <p class="module-when"><strong>Priorízalo si:</strong> dirección necesita KPIs fiables y ya hay datos en varios módulos.</p>
+                </article>
+              </div>
+
+              <div class="taxonomy-grid">
+                <article class="taxonomy-card">
+                  <span class="taxonomy-tag">Diapositiva 18</span>
+                  <h3>Módulos transaccionales</h3>
+                  <p>Procesan y registran las operaciones del día a día: ventas, compras, movimientos de almacén, contabilidad, proyectos, personal, transporte…</p>
+                  <p class="taxonomy-goal"><strong>Objetivo:</strong> visión clara de la actividad, eficiencia, reducción de costes y cumplimiento normativo.</p>
+                  <p class="taxonomy-members">SD · SCM · WMS · MP · GA/FA · CRM · PMO · HRM · TMS</p>
+                </article>
+                <article class="taxonomy-card">
+                  <span class="taxonomy-tag">Diapositiva 18</span>
+                  <h3>Módulos analíticos</h3>
+                  <p>Analizan los datos que generan los módulos transaccionales para extraer información valiosa y mejorar las decisiones.</p>
+                  <p class="taxonomy-goal"><strong>Objetivo:</strong> analizar rendimiento, detectar tendencias, optimizar procesos y buscar nuevas oportunidades.</p>
+                  <p class="taxonomy-members">BI · Business Intelligence</p>
+                </article>
+              </div>
+              <p class="guide-note">
+                <strong>Interconexión (d. 19):</strong> una venta registrada en SD actualiza automáticamente almacén y contabilidad. Por eso el orden de implantación no es independiente: conviene definir qué módulos son necesarios y cómo fluyen los datos entre ellos.
+              </p>
+            </section>
+
+            <!-- Tipos -->
+            <section class="guide-section card" id="guia-tipos" aria-labelledby="guiaTiposTitle">
+              <div class="section-head">
+                <div>
+                  <span class="section-kicker">Tema 1 · Diapositivas 24–31 · Tema 2 · Diapositivas 2–5</span>
+                  <h2 id="guiaTiposTitle">Tipos de ERP-CRM y sus diferencias</h2>
+                </div>
+                <p>No hay un único «mejor ERP»: hay cuatro clasificaciones distintas que conviene no mezclar.</p>
+              </div>
+              <p class="table-hint">En móvil o tableta, desliza las tablas horizontalmente para ver todas las columnas.</p>
+
+              <div class="type-block">
+                <div class="type-block-head">
+                  <h3>1 · Según su adaptabilidad</h3>
+                  <span>Tema 1 · diapositiva 24</span>
+                </div>
+                <div class="table-wrap" tabindex="0">
+                  <table class="compare-table">
+                    <thead>
+                      <tr><th scope="col">Tipo</th><th scope="col">En qué consiste</th><th scope="col">Ejemplos del tema</th><th scope="col">Cuándo elegirlo</th><th scope="col">Contrapartida</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Horizontal</th>
+                        <td>Orientado a múltiples industrias; cubre procesos comunes (contabilidad, RRHH, ventas, compras).</td>
+                        <td>SAP Business One, Oracle NetSuite.</td>
+                        <td>Empresa con procesos estándar o varios sectores; buscas versatilidad y menor coste inicial.</td>
+                        <td>Puede exigir personalización para procesos sectoriales muy específicos.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Vertical</th>
+                        <td>Diseñado para un sector concreto (energía, salud, construcción, retail…).</td>
+                        <td>SAP for Retail, Epicor.</td>
+                        <td>Tu sector es la parte crítica del negocio y quieres procesos ya adaptados, con menos desarrollo a medida.</td>
+                        <td>Suele ser más caro y menos reutilizable fuera de ese sector.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="type-block">
+                <div class="type-block-head">
+                  <h3>2 · Según su modelo de distribución</h3>
+                  <span>Tema 1 · diapositiva 25</span>
+                </div>
+                <div class="table-wrap" tabindex="0">
+                  <table class="compare-table">
+                    <thead>
+                      <tr><th scope="col">Tipo</th><th scope="col">Dónde está el sistema</th><th scope="col">Ejemplos del tema</th><th scope="col">Cuándo elegirlo</th><th scope="col">Contrapartida</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">On-Premise</th>
+                        <td>En servidores y equipos locales de la empresa.</td>
+                        <td>SAP ERP Central Component, Infor LN.</td>
+                        <td>Necesitas control máximo sobre seguridad y datos, personalización profunda o integración local.</td>
+                        <td>Costes más altos de infraestructura y mantenimiento; requiere equipo técnico.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">On-Cloud</th>
+                        <td>Alojado en el proveedor; se accede por internet, normalmente por suscripción.</td>
+                        <td>SAP S/4HANA Cloud, Oracle Fusion Cloud ERP, Microsoft Dynamics 365.</td>
+                        <td>Quieres desplegar rápido, reducir infraestructura interna, trabajar en remoto o tener demanda variable.</td>
+                        <td>Dependes de internet y del proveedor; coste recurrente y dudas de privacidad/seguridad.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="type-block">
+                <div class="type-block-head">
+                  <h3>3 · Según el tipo de instalación</h3>
+                  <span>Tema 2 · diapositivas 3–5</span>
+                </div>
+                <div class="table-wrap" tabindex="0">
+                  <table class="compare-table">
+                    <thead>
+                      <tr><th scope="col">Instalación</th><th scope="col">Arquitectura</th><th scope="col">Ventajas</th><th scope="col">Inconvenientes</th><th scope="col">Cuándo elegirla</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Monolítica</th>
+                        <td>Todo (aplicación, base de datos, servidor web) en un mismo servidor físico o virtual.</td>
+                        <td>Sencilla, barata al inicio y fácil de mantener.</td>
+                        <td>Escalabilidad limitada, peor rendimiento y mayor riesgo ante caídas.</td>
+                        <td>Pequeña empresa, pocos usuarios, bajo volumen o fase piloto.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Cliente-servidor</th>
+                        <td>Servidores con base de datos y lógica de negocio; clientes con interfaz gráfica o web.</td>
+                        <td>Mayor escalabilidad, rendimiento con muchos usuarios y alta disponibilidad.</td>
+                        <td>Instalación y configuración complejas, coste mayor y conocimientos técnicos avanzados.</td>
+                        <td>Empresa mediana/grande, muchos usuarios concurrentes y necesidad de tolerancia a fallos.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">En la nube</th>
+                        <td>Entorno público o privado; los usuarios acceden por navegador a través de internet.</td>
+                        <td>Acceso desde cualquier lugar, escalado automático y menos coste de infraestructura y mantenimiento.</td>
+                        <td>Dependencia del proveedor, riesgos de seguridad/privacidad y gastos recurrentes.</td>
+                        <td>Equipos distribuidos, poca infraestructura TI o carga variable.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="type-block">
+                <div class="type-block-head">
+                  <h3>4 · Según el tipo de licencia</h3>
+                  <span>Tema 1 · diapositivas 26–31</span>
+                </div>
+                <div class="table-wrap" tabindex="0">
+                  <table class="compare-table">
+                    <thead>
+                      <tr><th scope="col">Licencia</th><th scope="col">Modelo de pago</th><th scope="col">Ventajas</th><th scope="col">Limitaciones</th><th scope="col">Cuándo encaja</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Propietaria</th>
+                        <td>Pago por adquirir y usar el software; sin acceso al código fuente.</td>
+                        <td>Soporte técnico, actualizaciones incluidas y alta seguridad gestionada por el proveedor.</td>
+                        <td>Coste inicial elevado, personalización limitada y sujeta al proveedor.</td>
+                        <td>Empresas que priorizan soporte, cumplimiento y estabilidad; SAP, Dynamics, Oracle.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Código abierto</th>
+                        <td>Gratuito o coste muy bajo; acceso, modificación y redistribución del código.</td>
+                        <td>Gran flexibilidad y personalización; comunidad activa.</td>
+                        <td>La seguridad y el mantenimiento dependen del equipo interno; soporte de terceros.</td>
+                        <td>Empresas con recursos técnicos propios que quieren adaptar el sistema sin gran licencia; Odoo, SuiteCRM, ERPNext.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">SaaS</th>
+                        <td>Suscripción mensual o anual a software alojado en la nube.</td>
+                        <td>Sin infraestructura local, actualizaciones automáticas, accesible y muy escalable.</td>
+                        <td>Dependencia de internet y del proveedor; coste recurrente.</td>
+                        <td>Despliegue rápido, trabajo remoto y gasto predecible; Salesforce, Zoho, Oracle.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Freemium</th>
+                        <td>Versión básica gratuita; funcionalidades avanzadas de pago.</td>
+                        <td>Coste inicial nulo, adopción sencilla y escalado progresivo.</td>
+                        <td>La versión gratuita tiene funcionalidades limitadas.</td>
+                        <td>Startups, autónomos y pymes que empiezan con un CRM básico; HubSpot, FreshSales.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Perpetua</th>
+                        <td>Pago único por el derecho de uso indefinido (habitual en propietarias).</td>
+                        <td>Sin cuotas recurrentes de licencia; control total del software.</td>
+                        <td>Coste inicial alto; mantenimiento y soporte suelen renovarse cada año.</td>
+                        <td>Empresas que planean uso a largo plazo y control local; SAP, Dynamics.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <p class="guide-note">
+                <strong>No confundas ejes:</strong> «on-premise/cloud» es el modelo de distribución; «monolítica/cliente-servidor/nube» es el tipo de instalación. Se relacionan (una instalación on-premise suele ser monolítica o cliente-servidor; la nube suele ser SaaS), pero puedes combinar cloud privada con cliente-servidor gestionado.
+              </p>
+            </section>
+
+            <!-- Cuándo elegir -->
+            <section class="guide-section card" id="guia-cuando" aria-labelledby="guiaCuandoTitle">
+              <div class="section-head">
+                <div>
+                  <span class="section-kicker">Guía de decisión</span>
+                  <h2 id="guiaCuandoTitle">¿Cuál implemento? Escenarios típicos</h2>
+                </div>
+                <p>Combinaciones orientativas según tamaño, carga, presupuesto y sector. Antes de decidir, aplica los criterios de selección.</p>
+              </div>
+
+              <div class="decision-grid">
+                <article class="decision-card">
+                  <h3>Pyme pequeña, presupuesto ajustado</h3>
+                  <p>Pocos usuarios, procesos estándar y necesidad de empezar rápido sin gran inversión.</p>
+                  <span class="decision-pick">Horizontal + cloud/SaaS o freemium + licencia abierta/SaaS</span>
+                  <p class="decision-modules">Módulos iniciales: <strong>GA/FA, SD, CRM</strong>.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Pyme que crece y quiere personalizar</h3>
+                  <p>Necesita adaptar flujos y crecer por fases sin amortizar una gran infraestructura.</p>
+                  <span class="decision-pick">Horizontal + cloud privada o cliente-servidor + código abierto</span>
+                  <p class="decision-modules">Módulos: <strong>GA/FA, SD, SCM, WMS</strong> y añadir según crecimiento.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Gran empresa o multinacional</h3>
+                  <p>Muchos usuarios, procesos complejos, integraciones y requisitos de disponibilidad y auditoría.</p>
+                  <span class="decision-pick">Horizontal/vertical + on-premise o cloud privada + propietaria</span>
+                  <p class="decision-modules">Referentes: <strong>SAP, Oracle, Dynamics</strong>; módulos <strong>GA/FA, PMO, HRM, BI</strong>.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Sector muy específico o regulado</h3>
+                  <p>Salud, energía, construcción, retail… con procesos sectoriales que no conviene reinventar.</p>
+                  <span class="decision-pick">Vertical + on-premise/cloud privada + propietaria</span>
+                  <p class="decision-modules">Prioriza <strong>cumplimiento normativo</strong> y reduce desarrollo a medida.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Empresa industrial o fabricante</h3>
+                  <p>Producción, planta, inventario y aprovisionamiento son el núcleo del negocio.</p>
+                  <span class="decision-pick">Horizontal/vertical + cliente-servidor o cloud + propietaria</span>
+                  <p class="decision-modules">Módulos clave: <strong>MP, WMS, SCM, TMS, GA/FA</strong>.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Empresa de servicios o por proyectos</h3>
+                  <p>El negocio se organiza en proyectos con recursos, plazos y presupuestos.</p>
+                  <span class="decision-pick">Horizontal + cloud/SaaS + SaaS o código abierto</span>
+                  <p class="decision-modules">Módulos clave: <strong>PMO, CRM, HRM, GA/FA, BI</strong>.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Distribución, comercio o logística</h3>
+                  <p>Compras, almacén, reparto y flota propia con necesidad de trazabilidad.</p>
+                  <span class="decision-pick">Horizontal + cloud o cliente-servidor + propietaria/SaaS</span>
+                  <p class="decision-modules">Módulos clave: <strong>SD, SCM, WMS, TMS, BI</strong>.</p>
+                </article>
+                <article class="decision-card">
+                  <h3>Dirección orientada a datos</h3>
+                  <p>Ya existen varios sistemas y falta una visión única para decidir con KPIs.</p>
+                  <span class="decision-pick">Añadir capa analítica + cloud + BI</span>
+                  <p class="decision-modules">Empieza por <strong>BI</strong> conectado a <strong>GA/FA y SD</strong>; sin datos fiables no hay cuadros de mando.</p>
+                </article>
+              </div>
+
+              <div class="checklist-grid">
+                <article class="checklist-card">
+                  <h3>Criterios de selección · necesidades empresariales</h3>
+                  <ul>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Funcionalidades necesarias</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Escalabilidad y flexibilidad</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Opciones de personalización</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Coste total de propiedad (TCO)</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Costes recurrentes</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Estimación del ROI</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Tiempo y riesgos de implantación</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Cumplimiento normativo</li>
+                  </ul>
+                </article>
+                <article class="checklist-card">
+                  <h3>Criterios de selección · necesidades tecnológicas</h3>
+                  <ul>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Compatibilidad tecnológica</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Integración con APIs y conectores</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Interfaz de usuario</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Formación y soporte</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Seguridad de los datos</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Experiencia del proveedor</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Política de actualizaciones e innovación</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Obsolescencia tecnológica</li>
+                  </ul>
+                </article>
+              </div>
+              <p class="guide-note">
+                <strong>Para el tipo de instalación (T2 · d. 6):</strong> valora número de usuarios únicos y concurrentes, tipo de empresa, presupuesto, tiempo de implantación, requisitos de seguridad y necesidades específicas.
+              </p>
+            </section>
+
+            <!-- Proveedores -->
+            <section class="guide-section card" id="guia-proveedores" aria-labelledby="guiaProveedoresTitle">
+              <div class="section-head">
+                <div>
+                  <span class="section-kicker">Tema 1 · Diapositivas 6–10 y 16–20</span>
+                  <h2 id="guiaProveedoresTitle">Soluciones de referencia: cuándo encaja cada una</h2>
+                </div>
+                <p>Son ejemplos del temario, no un ranking. La elección depende de los criterios de la sección anterior.</p>
+              </div>
+
+              <div class="vendor-grid">
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">ERP</span><h3>SAP S/4HANA</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> grandes empresas y multinacionales con procesos complejos y amplio abanico de módulos.</p>
+                  <p><strong>Fortalezas:</strong> solución robusta y probada, gran comunidad y formación. <strong>Cuidado:</strong> coste elevado, configuración compleja y despliegue que puede durar años.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">ERP + CRM</span><h3>Microsoft Dynamics 365</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> empresas que quieren ERP y CRM integrados y ya trabajan con el ecosistema Microsoft (Azure, Power BI, Office 365).</p>
+                  <p><strong>Fortalezas:</strong> flexibilidad cloud o local e interfaz familiar. <strong>Cuidado:</strong> personalización, integraciones y costes de mantenimiento.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">ERP</span><h3>Oracle Fusion Cloud ERP</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> empresas de cualquier tamaño con estrategia cloud-first y necesidad de integrar aplicaciones.</p>
+                  <p><strong>Fortalezas:</strong> reduce infraestructura, escala con el crecimiento y facilita integraciones. <strong>Cuidado:</strong> dependencia de internet, privacidad/seguridad y suscripción continua.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">ERP</span><h3>Odoo</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> pymes y empresas con presupuesto contenido que valoran código abierto y personalización.</p>
+                  <p><strong>Fortalezas:</strong> costes de implantación más bajos, flexibilidad y comunidad. <strong>Cuidado:</strong> personalización con recursos propios, soporte de terceros y menor robustez en complejidad extrema.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">CRM</span><h3>Salesforce</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> organizaciones que buscan un CRM líder en la nube para ventas, servicio, marketing y análisis avanzado.</p>
+                  <p><strong>Fortalezas:</strong> personalización, integraciones, IA/análisis y movilidad. <strong>Cuidado:</strong> la personalización profunda implica coste y complejidad de gestión.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">CRM</span><h3>HubSpot CRM</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> pymes que quieren una solución fácil con marketing y ventas integrados y empezar gratis.</p>
+                  <p><strong>Fortalezas:</strong> versión gratuita, gestión de contactos sencilla y automatización de marketing. <strong>Cuidado:</strong> las funciones avanzadas requieren planes de pago.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">CRM</span><h3>Zoho CRM</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> pymes sensibles al precio que necesitan automatización de ventas, analítica e informes.</p>
+                  <p><strong>Fortalezas:</strong> planes competitivos, integración con el ecosistema Zoho, personalización y app móvil completa. <strong>Cuidado:</strong> requiere configurar bien los procesos para aprovechar las funciones avanzadas.</p>
+                </article>
+                <article class="vendor-card">
+                  <div class="vendor-card-head"><span class="vendor-tag">CRM</span><h3>SuiteCRM</h3></div>
+                  <p class="vendor-for"><strong>Encaja en:</strong> empresas con equipo técnico que quieren CRM de código abierto, personalizable y sin licencia propietaria.</p>
+                  <p><strong>Fortalezas:</strong> automatización de ventas, marketing, atención al cliente, analítica e informes. <strong>Cuidado:</strong> el mantenimiento y las actualizaciones recaen más en el equipo interno o en terceros.</p>
+                </article>
+              </div>
+            </section>
+
+            <!-- ERP vs CRM -->
+            <section class="guide-section card" id="guia-erp-crm" aria-labelledby="guiaErpCrmTitle">
+              <div class="section-head">
+                <div>
+                  <span class="section-kicker">Tema 1 · Diapositivas 2, 12 y 23</span>
+                  <h2 id="guiaErpCrmTitle">ERP vs CRM: no compiten, se complementan</h2>
+                </div>
+                <p>El ERP integra los procesos internos; el CRM gestiona la relación con el cliente. Juntos dan una visión completa del negocio.</p>
+              </div>
+              <div class="table-wrap" tabindex="0">
+                <table class="compare-table compare-table-erp-crm">
+                  <thead>
+                    <tr><th scope="col">Aspecto</th><th scope="col">ERP</th><th scope="col">CRM</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Foco</th><td>Procesos internos de la empresa.</td><td>Relaciones con clientes actuales y potenciales.</td></tr>
+                    <tr><th scope="row">Áreas típicas</th><td>Producción, contabilidad y finanzas, inventario, compras, recursos humanos, cadena de suministro.</td><td>Contactos, ventas, marketing, servicio al cliente y postventa.</td></tr>
+                    <tr><th scope="row">Objetivo</th><td>Integración, automatización, eficiencia operativa y datos consistentes.</td><td>Captación, satisfacción, fidelización y aumento de ventas.</td></tr>
+                    <tr><th scope="row">Visión</th><td>Global y transversal de la operativa.</td><td>Completa del ciclo de vida del cliente.</td></tr>
+                    <tr><th scope="row">Ejemplos del tema</th><td>SAP S/4HANA, Oracle Fusion Cloud ERP, Odoo, Dynamics 365.</td><td>Salesforce, HubSpot CRM, Zoho CRM, SuiteCRM, Dynamics 365.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="guide-note">
+                <strong>Idea clave:</strong> un ERP sin CRM pierde la voz del cliente; un CRM sin ERP no conecta la venta con stock, entrega y facturación. Microsoft Dynamics 365 es el ejemplo del tema que combina ambos.
+              </p>
+            </section>
+
+            <div class="guide-end card">
+              <div>
+                <span class="section-kicker">Siguiente paso</span>
+                <h2>Practica los módulos y los tipos en el quiz</h2>
+                <p>Las preguntas T2-07 a T2-19 cubren estos módulos y la interconexión; las T1-24 a T1-31, los tipos y licencias.</p>
+              </div>
+              <div class="guide-end-actions">
+                <button class="btn btn-primary" id="guidePracticeBtn2" type="button">Ir a practicar <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+                <button class="btn btn-ghost" id="guideBackHomeBtn2" type="button">Volver al inicio</button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ===================== QUIZ ===================== -->

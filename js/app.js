@@ -23,6 +23,7 @@
     screen: "home",
     toastTimer: null,
     lastFocus: null,
+    quitDestination: null,
   };
 
   const ICONS = {
@@ -315,6 +316,13 @@
       els.topbarPill.textContent = "Resultados";
     } else {
       els.topbarPill.hidden = true;
+    }
+
+    if (els.guideNavBtn) {
+      const inGuide = name === "guide";
+      els.guideNavBtn.classList.toggle("is-active", inGuide);
+      if (inGuide) els.guideNavBtn.setAttribute("aria-current", "page");
+      else els.guideNavBtn.removeAttribute("aria-current");
     }
 
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -858,7 +866,8 @@
   // Modal de salida
   // ---------------------------------------------------------------------------
 
-  function openQuitModal() {
+  function openQuitModal(destination) {
+    state.quitDestination = destination || null;
     if (!state.session) {
       showScreen("home");
       return;
@@ -873,6 +882,22 @@
     if (restoreFocus && state.lastFocus && typeof state.lastFocus.focus === "function") {
       state.lastFocus.focus({ preventScroll: true });
     }
+  }
+
+  function openGuide() {
+    if (state.screen === "quiz" && state.session) {
+      openQuitModal("guide");
+      return;
+    }
+    showScreen("guide");
+  }
+
+  function goPractice() {
+    showScreen("home");
+    window.requestAnimationFrame(() => {
+      const modes = document.getElementById("modes");
+      if (modes) modes.scrollIntoView({ block: "start" });
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -890,6 +915,14 @@
         showScreen("home");
       }
     });
+
+    // Guía de módulos y tipos
+    els.guideNavBtn.addEventListener("click", openGuide);
+    els.guideHomeBtn.addEventListener("click", openGuide);
+    els.guidePracticeBtn.addEventListener("click", goPractice);
+    els.guidePracticeBtn2.addEventListener("click", goPractice);
+    els.guideBackHomeBtn.addEventListener("click", () => showScreen("home"));
+    els.guideBackHomeBtn2.addEventListener("click", () => showScreen("home"));
 
     // Filtros y aleatorización
     els.filterT1.addEventListener("change", () => {
@@ -965,11 +998,16 @@
     });
 
     // Modal
-    els.stayBtn.addEventListener("click", () => closeQuitModal(true));
+    els.stayBtn.addEventListener("click", () => {
+      state.quitDestination = null;
+      closeQuitModal(true);
+    });
     els.leaveBtn.addEventListener("click", () => {
+      const destination = state.quitDestination;
+      state.quitDestination = null;
       closeQuitModal(false);
       state.session = null;
-      showScreen("home");
+      showScreen(destination || "home");
       showToast("Sesión descartada.");
     });
     els.quitModal.addEventListener("click", (event) => {
@@ -1057,6 +1095,12 @@
       "themeToggle",
       "topbarPill",
       "brandHome",
+      "guideNavBtn",
+      "guideHomeBtn",
+      "guidePracticeBtn",
+      "guidePracticeBtn2",
+      "guideBackHomeBtn",
+      "guideBackHomeBtn2",
       "heroLastResultBtn",
       "statQuestions",
       "filterT1",
