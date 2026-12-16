@@ -490,10 +490,7 @@
     if (!session) return;
     const answered = session.answers.filter(Boolean).length;
     const correct = session.answers.filter((a) => a && a.isCorrect).length;
-    els.quizScoreLive.textContent =
-      session.mode === "exam"
-        ? `Respondidas: ${answered} de ${session.items.length}`
-        : `Aciertos: ${correct} de ${answered}`;
+    els.quizScoreLive.textContent = `Aciertos: ${correct} de ${answered}`;
   }
 
   function renderQuestion() {
@@ -536,7 +533,7 @@
 
     els.questionHint.textContent =
       session.mode === "exam"
-        ? "Selecciona una opción y pulsa «Confirmar respuesta». En examen no verás la solución hasta el final. Teclas 1–4 para responder."
+        ? "Selecciona una opción y pulsa «Confirmar respuesta». Al confirmar sabrás al instante si has acertado o fallado; la solución completa, al final. Teclas 1–4 para responder."
         : "Selecciona una opción y pulsa «Confirmar respuesta». También puedes usar las teclas 1–4.";
 
     els.optionsList.innerHTML = "";
@@ -572,7 +569,8 @@
     const session = state.session;
     if (!session) return;
     const item = session.items[session.index];
-    const revealed = session.confirmed && session.mode !== "exam";
+    const revealed = session.confirmed;
+    const isExam = session.mode === "exam";
 
     Array.from(els.optionsList.children).forEach((btn, index) => {
       btn.classList.remove("selected", "correct", "incorrect", "muted");
@@ -584,7 +582,16 @@
       } else {
         const isCorrectOption = index === item.correct;
         const isSelected = index === session.selected;
-        if (isCorrectOption) {
+        if (isExam) {
+          // En examen se marca solo la opción elegida: verde si acierta, roja si falla.
+          if (isSelected) {
+            btn.classList.add(isCorrectOption ? "correct" : "incorrect");
+            if (mark) mark.textContent = isCorrectOption ? "✓" : "✕";
+          } else {
+            btn.classList.add("muted");
+            if (mark) mark.textContent = "";
+          }
+        } else if (isCorrectOption) {
           btn.classList.add("correct");
           if (mark) mark.textContent = "✓";
         } else if (isSelected) {
@@ -602,15 +609,24 @@
   }
 
   function showFeedback(item, selected, isCorrect) {
+    const session = state.session;
+    const isExam = session.mode === "exam";
     const panel = els.feedbackPanel;
     panel.hidden = false;
     panel.className = `feedback ${isCorrect ? "correct" : "incorrect"}`;
     els.feedbackIcon.innerHTML = icon(isCorrect ? ICONS.check : ICONS.x);
     els.feedbackTitle.textContent = isCorrect ? "¡Correcto!" : "Respuesta incorrecta";
-    els.feedbackSubtitle.textContent = isCorrect
-      ? "Has elegido la opción correcta."
-      : `La respuesta correcta es la ${LETTERS[item.correct]}: ${item.options[item.correct]}`;
-    els.feedbackExplanation.innerHTML = `<strong>Explicación:</strong> ${esc(item.q.explanation)}`;
+    if (isCorrect) {
+      els.feedbackSubtitle.textContent = "Has elegido la opción correcta.";
+    } else if (isExam) {
+      els.feedbackSubtitle.textContent =
+        "Has fallado esta pregunta. La respuesta correcta y la explicación se mostrarán al final.";
+    } else {
+      els.feedbackSubtitle.textContent = `La respuesta correcta es la ${LETTERS[item.correct]}: ${item.options[item.correct]}`;
+    }
+    els.feedbackExplanation.innerHTML = isExam
+      ? "<strong>Modo examen:</strong> las soluciones explicadas se desbloquean al finalizar."
+      : `<strong>Explicación:</strong> ${esc(item.q.explanation)}`;
   }
 
   function confirmAnswer() {
@@ -633,13 +649,14 @@
 
     if (session.mode === "exam") {
       els.nextQuestionBtn.innerHTML = `${isLast ? "Finalizar examen" : "Siguiente pregunta"} ${icon(ICONS.arrowRight)}`;
-      els.questionHint.textContent = "Respuesta guardada. No verás la solución hasta el final.";
-      els.feedbackPanel.hidden = true;
+      els.questionHint.textContent = isCorrect
+        ? "¡Acierto! La solución completa se mostrará al final."
+        : "Fallo registrado. La solución completa se mostrará al final.";
     } else {
       els.nextQuestionBtn.innerHTML = `${isLast ? "Ver resultados" : "Siguiente pregunta"} ${icon(ICONS.arrowRight)}`;
       els.questionHint.textContent = "Lee la explicación y pulsa para continuar.";
-      showFeedback(item, selected, isCorrect);
     }
+    showFeedback(item, selected, isCorrect);
 
     updateLiveScore();
     els.nextQuestionBtn.focus({ preventScroll: true });
@@ -1231,7 +1248,7 @@
       kicker: isExam ? "Antes de empezar · Modo examen" : "Antes de empezar · Modo estudio",
       title: "¿Qué temas quieres que entren?",
       description: isExam
-        ? "Marca los bloques o diapositivas que entrarán en este examen. Solo se preguntará lo que dejes seleccionado; las soluciones quedarán para el final."
+        ? "Marca los bloques o diapositivas que entrarán en este examen. Solo se preguntará lo que dejes seleccionado; al confirmar cada respuesta sabrás al instante si aciertas o fallas, y las soluciones explicadas quedarán para el final."
         : "Marca los bloques o diapositivas que quieres practicar. Solo se preguntará lo que dejes seleccionado y verás la corrección de cada pregunta al confirmarla.",
       confirmLabel: isExam ? "Empezar examen" : "Empezar estudio",
       footNote: "Tu selección se guarda para la próxima sesión. Puedes cambiarla cada vez que empieces un quiz.",

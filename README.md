@@ -17,7 +17,7 @@ Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificulta
   - El repaso (preguntas falladas) y la repetición de una sesión reutilizan solo las preguntas que corresponden a ese repaso o sesión, sin modificar la selección guardada de estudio y examen.
 - **Tres modos de estudio**
   - **Estudio:** corrección inmediata con explicación tras confirmar cada respuesta.
-  - **Examen:** sin pistas ni soluciones hasta finalizar; al terminar se muestran todas las soluciones.
+  - **Examen:** sabrás al instante si aciertas o fallas cada pregunta, pero la respuesta correcta y la explicación quedan para el final; al terminar se muestran tu nota y todas las soluciones explicadas.
   - **Repaso:** sesión centrada solo en las preguntas falladas de la última sesión.
 - **Aleatorización**
   - Barajado de preguntas por defecto (dentro de la selección elegida).
