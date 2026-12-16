@@ -24,6 +24,7 @@ Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificulta
   - Restauración del **orden original de PowerPoint** (Tema 1 y después Tema 2).
   - Barajado opcional de las 4 opciones conservando la respuesta correcta.
 - **Resultados**
+  - Botón **«Detener y ver resultados»** en la barra superior del quiz (estudio, examen o repaso): permite terminar la sesión en cualquier momento y ver los resultados con lo respondido hasta entonces. Las preguntas sin responder cuentan como falladas y aparecen como «Sin responder» en la revisión.
   - Aciertos, fallos, porcentaje, nota orientativa sobre 10, aprobado/suspenso, desglose por tema, duración y fecha.
   - Listado de **preguntas falladas** y de **todas las soluciones**, con explicación.
   - Repetición de falladas o de la sesión completa, pasando de nuevo por el selector.

@@ -1393,7 +1393,9 @@ html[data-theme="dark"] .mode-exam {
 .quiz-top-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin-left: auto;
 }
 
@@ -3844,7 +3846,16 @@ input:focus-visible + .topic-check-ui {
 
   .quiz-top-actions {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+  }
+
+  .quiz-top-actions .quiz-counter {
+    margin-right: auto;
+  }
+
+  .quiz-top-actions #stopQuizBtn {
+    flex: 1 1 100%;
+    justify-content: center;
   }
 
   .question-card {

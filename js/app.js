@@ -675,7 +675,13 @@
     }
   }
 
-  function finishSession() {
+  function stopSession() {
+    if (!state.session) return;
+    finishSession({ stoppedEarly: true });
+  }
+
+  function finishSession(options) {
+    options = options || {};
     const session = state.session;
     if (!session) return;
 
@@ -699,9 +705,11 @@
     });
 
     const total = answers.length;
+    const answered = answers.filter((a) => a.selected >= 0).length;
     const correct = answers.filter((a) => a.isCorrect).length;
     const incorrect = total - correct;
     const percentage = total ? Math.round((correct / total) * 100) : 0;
+    const stoppedEarly = !!options.stoppedEarly && answered < total;
 
     const result = {
       version: 1,
@@ -709,9 +717,11 @@
       timestamp: Date.now(),
       durationMs: Date.now() - session.startedAt,
       total,
+      answered,
       correct,
       incorrect,
       percentage,
+      stoppedEarly,
       config: session.config,
       answers,
     };
@@ -761,6 +771,15 @@
         "No pasa nada: revisa las soluciones, fíjate en la explicación de cada fallo y vuelve a practicar esas preguntas.";
     }
 
+    const answeredCount =
+      typeof result.answered === "number"
+        ? result.answered
+        : result.answers.filter((a) => a.selected >= 0).length;
+
+    if (result.stoppedEarly) {
+      subtitle += ` Has detenido la sesión antes de terminar (${answeredCount} de ${total} respondidas); las preguntas sin responder cuentan como falladas.`;
+    }
+
     els.resultsTitle.textContent = title;
     els.resultsSubtitle.textContent = subtitle;
     els.finalVerdict.textContent = pass ? "Aprobado" : "Suspenso";
@@ -779,6 +798,9 @@
     const metaChips = [];
     const modeLabel = (MODE_LABELS[result.mode] || "Sesión").replace(/^Modo\s+/i, "");
     metaChips.push(`Modo: ${modeLabel.charAt(0).toUpperCase()}${modeLabel.slice(1)}`);
+    if (result.stoppedEarly) {
+      metaChips.push(`Detenida: ${answeredCount} de ${total} respondidas`);
+    }
     if (typeof result.durationMs === "number") {
       metaChips.push(`Tiempo: ${formatDuration(result.durationMs)}`);
     }
@@ -805,7 +827,9 @@
     }`;
     els.newSessionBtn.innerHTML = `${icon(ICONS.arrowLeft)} Nueva sesión`;
 
-    els.reviewTabFailed.textContent = `Falladas (${incorrect})`;
+    els.reviewTabFailed.textContent = result.stoppedEarly
+      ? `Falladas / sin responder (${incorrect})`
+      : `Falladas (${incorrect})`;
     els.reviewTabAll.textContent = `Todas (${total})`;
 
     state.reviewFilter = result.mode === "exam" ? "all" : incorrect > 0 ? "failed" : "all";
@@ -1331,7 +1355,7 @@
   // ---------------------------------------------------------------------------
 
   function openQuitModal(destination) {
-    state.quitDestination = destination || null;
+    state.quitDestination = typeof destination === "string" ? destination : null;
     if (!state.session) {
       showScreen("home");
       return;
@@ -1434,7 +1458,8 @@
     // Quiz
     els.confirmAnswerBtn.addEventListener("click", confirmAnswer);
     els.nextQuestionBtn.addEventListener("click", nextQuestion);
-    els.quitQuizBtn.addEventListener("click", openQuitModal);
+    els.quitQuizBtn.addEventListener("click", () => openQuitModal());
+    els.stopQuizBtn.addEventListener("click", stopSession);
 
     els.optionsList.addEventListener("keydown", (event) => {
       const session = state.session;
@@ -1634,6 +1659,7 @@
       "quizTopic",
       "quizCounter",
       "quitQuizBtn",
+      "stopQuizBtn",
       "quizProgress",
       "quizProgressBar",
       "quizProgressLabel",
