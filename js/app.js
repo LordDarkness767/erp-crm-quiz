@@ -533,7 +533,7 @@
 
     els.questionHint.textContent =
       session.mode === "exam"
-        ? "Selecciona una opción y pulsa «Confirmar respuesta». Al confirmar sabrás al instante si has acertado o fallado y, si fallas, verás la respuesta correcta; la explicación completa, al final. Teclas 1–4 para responder."
+        ? "Selecciona una opción y pulsa «Confirmar respuesta». Al confirmar sabrás al instante si has acertado o fallado y, si fallas, verás la respuesta correcta y su explicación. Teclas 1–4 para responder."
         : "Selecciona una opción y pulsa «Confirmar respuesta». También puedes usar las teclas 1–4.";
 
     els.optionsList.innerHTML = "";
@@ -600,6 +600,17 @@
     });
   }
 
+  function feedbackAnswer(kind, letter, text, label) {
+    return `
+      <div class="feedback-answer ${kind}">
+        <span class="feedback-answer-letter" aria-hidden="true">${letter}</span>
+        <div class="feedback-answer-copy">
+          <span>${label}</span>
+          <strong>${esc(text)}</strong>
+        </div>
+      </div>`;
+  }
+
   function showFeedback(item, selected, isCorrect) {
     const session = state.session;
     const isExam = session.mode === "exam";
@@ -610,10 +621,31 @@
     els.feedbackTitle.textContent = isCorrect ? "¡Correcto!" : "Respuesta incorrecta";
     els.feedbackSubtitle.textContent = isCorrect
       ? "Has elegido la opción correcta."
-      : `La respuesta correcta es la ${LETTERS[item.correct]}: ${item.options[item.correct]}`;
-    els.feedbackExplanation.innerHTML = isExam
-      ? "<strong>Modo examen:</strong> la explicación completa se desbloquea al finalizar."
-      : `<strong>Explicación:</strong> ${esc(item.q.explanation)}`;
+      : "No has elegido la opción correcta. Revisa el detalle:";
+
+    if (isCorrect) {
+      els.feedbackAnswers.hidden = true;
+      els.feedbackAnswers.innerHTML = "";
+    } else {
+      els.feedbackAnswers.hidden = false;
+      els.feedbackAnswers.innerHTML =
+        feedbackAnswer("is-wrong", LETTERS[selected], item.options[selected], "Tu respuesta") +
+        feedbackAnswer(
+          "is-right",
+          LETTERS[item.correct],
+          item.options[item.correct],
+          "Respuesta correcta"
+        );
+    }
+
+    if (isExam && isCorrect) {
+      els.feedbackExplanation.innerHTML =
+        "<strong>Modo examen</strong><p>La explicación completa se desbloquea al finalizar.</p>";
+    } else {
+      els.feedbackExplanation.innerHTML =
+        `<strong>¿Por qué es correcta la ${LETTERS[item.correct]}?</strong>` +
+        `<p>${esc(item.q.explanation)}</p>`;
+    }
   }
 
   function confirmAnswer() {
@@ -638,7 +670,7 @@
       els.nextQuestionBtn.innerHTML = `${isLast ? "Finalizar examen" : "Siguiente pregunta"} ${icon(ICONS.arrowRight)}`;
       els.questionHint.textContent = isCorrect
         ? "¡Acierto! La explicación completa se mostrará al final."
-        : "Fallo registrado. La respuesta correcta está marcada en verde; la explicación completa se mostrará al final.";
+        : "Fallo registrado. Lee la explicación y pulsa para continuar.";
     } else {
       els.nextQuestionBtn.innerHTML = `${isLast ? "Ver resultados" : "Siguiente pregunta"} ${icon(ICONS.arrowRight)}`;
       els.questionHint.textContent = "Lee la explicación y pulsa para continuar.";
@@ -1384,7 +1416,7 @@
       kicker: isExam ? "Antes de empezar · Modo examen" : "Antes de empezar · Modo estudio",
       title: "¿Qué temas quieres que entren?",
       description: isExam
-        ? "Pulsa «Solo este tema» para examinarte de un solo bloque o marca varios para combinarlos. Al confirmar cada respuesta sabrás al instante si aciertas o fallas y, si fallas, verás la respuesta correcta; las explicaciones completas quedarán para el final."
+        ? "Pulsa «Solo este tema» para examinarte de un solo bloque o marca varios para combinarlos. Al confirmar cada respuesta sabrás al instante si aciertas o fallas; si fallas, verás la respuesta correcta y su explicación al momento, y al final tendrás todas las soluciones explicadas."
         : "Pulsa «Solo este tema» para practicar solo un bloque o marca varios para combinarlos. Despliega «Ver diapositivas» si quieres afinar; solo se preguntará lo que dejes seleccionado.",
       confirmLabel: isExam ? "Empezar examen" : "Empezar estudio",
       footNote: "Tu selección se guarda para la próxima sesión. Puedes cambiarla cada vez que empieces un quiz.",
@@ -1800,6 +1832,7 @@
       "feedbackIcon",
       "feedbackTitle",
       "feedbackSubtitle",
+      "feedbackAnswers",
       "feedbackExplanation",
       "questionHint",
       "confirmAnswerBtn",

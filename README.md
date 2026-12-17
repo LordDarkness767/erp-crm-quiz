@@ -17,9 +17,9 @@ Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificulta
   - Solo se pregunta lo seleccionado; la selección se guarda en el navegador y se recupera en la siguiente sesión.
   - El repaso (preguntas falladas) y la repetición de una sesión reutilizan solo las preguntas que corresponden a ese repaso o sesión, sin modificar la selección guardada de estudio y examen.
 - **Tres modos de estudio**
-  - **Estudio:** corrección inmediata con explicación tras confirmar cada respuesta.
-  - **Examen:** sabrás al instante si aciertas o fallas cada pregunta y, si fallas, verás la respuesta correcta en el momento (marcada en verde); la explicación completa queda para el final. Al terminar se muestran tu nota, tus estadísticas y todas las soluciones explicadas.
-  - **Repaso:** sesión centrada solo en las preguntas falladas de la última sesión.
+  - **Estudio:** corrección inmediata con explicación tras confirmar cada respuesta. Si fallas, ves tu respuesta, la respuesta correcta y una explicación clara del porqué.
+  - **Examen:** sabrás al instante si aciertas o fallas cada pregunta. Si fallas, verás tu respuesta, la respuesta correcta marcada en verde y su explicación en el momento; si aciertas, la explicación completa queda para el final. Al terminar se muestran tu nota, tus estadísticas y todas las soluciones explicadas.
+  - **Repaso:** sesión centrada solo en las preguntas falladas de la última sesión, con la misma corrección explicada inmediata.
 - **Aleatorización**
   - Barajado de preguntas por defecto (dentro de la selección elegida).
   - Restauración del **orden original de PowerPoint** (Tema 1 y después Tema 2).

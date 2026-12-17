@@ -1703,18 +1703,99 @@ html[data-theme="dark"] .mode-exam {
   line-height: 1.45;
 }
 
-.feedback-explanation strong {
+.feedback-answers {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.feedback-answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.feedback-answer.is-wrong {
+  border-color: var(--wrong-border);
+}
+
+.feedback-answer.is-right {
+  border-color: var(--correct-border);
+  background: var(--correct-bg);
+}
+
+.feedback-answer-letter {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--wrong-contrast);
+  background: var(--wrong);
+}
+
+.feedback-answer.is-right .feedback-answer-letter {
+  color: var(--correct-contrast);
+  background: var(--correct);
+}
+
+.feedback-answer-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.feedback-answer-copy span {
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--wrong);
+}
+
+.feedback-answer.is-right .feedback-answer-copy span {
+  color: var(--correct);
+}
+
+.feedback-answer-copy strong {
   color: var(--text);
-  font-weight: 700;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.feedback-explanation strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .feedback-explanation {
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
   color: var(--text-soft);
   font-size: 0.89rem;
   line-height: 1.62;
+}
+
+.feedback-explanation p {
+  margin: 0;
 }
 
 .question-actions {
