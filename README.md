@@ -11,8 +11,9 @@ Cada pregunta tiene 4 opciones (A–D), una única respuesta correcta, dificulta
 
 - **Selector de temas antes de cada quiz**
   - Antes de empezar cualquier sesión (estudio, examen o repaso) se abre un selector para elegir qué bloques o diapositivas entran.
-  - Los **86 diapositivas evaluables** están organizadas en **12 bloques temáticos** y cada una muestra su número de diapositiva y una frase sobre lo que trata.
-  - Selección por bloque (casilla de grupo con estado parcial), por diapositiva individual, búsqueda por texto y botones rápidos «Todo», «Nada», «Tema 1» y «Tema 2».
+  - Los **86 diapositivas evaluables** están organizadas en **12 bloques temáticos** en tarjetas compactas, con su número de diapositiva y una frase sobre lo que trata cada una.
+  - Cada bloque tiene acciones rápidas: **«Solo este tema»** deja seleccionado únicamente ese bloque, **«Añadir» / «Quitar»** lo suma o lo saca de la selección actual y **«Ver diapositivas»** despliega la lista para afinar pregunta a pregunta.
+  - También hay casilla de grupo con estado parcial, selección individual, búsqueda por texto (que despliega automáticamente los bloques con resultados) y botones rápidos «Todo», «Nada», «Tema 1» y «Tema 2».
   - Solo se pregunta lo seleccionado; la selección se guarda en el navegador y se recupera en la siguiente sesión.
   - El repaso (preguntas falladas) y la repetición de una sesión reutilizan solo las preguntas que corresponden a ese repaso o sesión, sin modificar la selección guardada de estudio y examen.
 - **Tres modos de estudio**

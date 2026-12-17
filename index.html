@@ -200,7 +200,7 @@
                 <div class="topics-inline">
                   <button class="btn btn-ghost btn-sm" id="openTopicsBtn" type="button">
                     <svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg>
-                    Elegir diapositivas del examen
+                    Elegir temas del examen
                   </button>
                   <span class="topics-note" id="topicsSelectedNote">86 de 86 diapositivas incluidas</span>
                 </div>
@@ -1183,7 +1183,7 @@
           <div class="topic-modal-heading">
             <span class="section-kicker" id="topicModalKicker">Antes de empezar</span>
             <h2 id="topicModalTitle">¿Qué temas quieres que entren?</h2>
-            <p id="topicModalDesc">Marca los bloques o diapositivas que quieres incluir. Solo se preguntará lo que dejes seleccionado.</p>
+            <p id="topicModalDesc">Elige los bloques que quieres incluir: pulsa «Solo este tema» para uno solo o marca varios para combinarlos. Solo se preguntará lo que dejes seleccionado.</p>
           </div>
           <button class="icon-btn topic-close" id="topicCloseBtn" type="button" aria-label="Cerrar selección de temas" title="Cerrar">
             <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
@@ -1196,16 +1196,19 @@
             <input id="topicSearchInput" type="search" placeholder="Buscar diapositiva, tema o palabra clave…" autocomplete="off" />
           </label>
           <div class="topic-bulk" role="group" aria-label="Selección rápida de temas">
-            <button class="topic-bulk-btn" id="topicSelectAllBtn" type="button">Todo</button>
-            <button class="topic-bulk-btn" id="topicSelectNoneBtn" type="button">Nada</button>
-            <button class="topic-bulk-btn" id="topicSelectT1Btn" type="button">Tema 1</button>
-            <button class="topic-bulk-btn" id="topicSelectT2Btn" type="button">Tema 2</button>
+            <button class="topic-bulk-btn" id="topicSelectAllBtn" type="button" title="Seleccionar todas las diapositivas">Todo</button>
+            <button class="topic-bulk-btn" id="topicSelectNoneBtn" type="button" title="Quitar todas las diapositivas">Nada</button>
+            <button class="topic-bulk-btn" id="topicSelectT1Btn" type="button" title="Activar o desactivar todo el Tema 1">Tema 1</button>
+            <button class="topic-bulk-btn" id="topicSelectT2Btn" type="button" title="Activar o desactivar todo el Tema 2">Tema 2</button>
           </div>
         </div>
 
         <div class="topic-selected-bar" aria-live="polite">
-          <strong id="topicSelectedCount">86 seleccionadas</strong>
-          <span id="topicSelectedBreakdown">Tema 1: 47 · Tema 2: 39</span>
+          <div class="topic-selected-main">
+            <strong id="topicSelectedCount">86 seleccionadas</strong>
+            <span id="topicSelectedBreakdown">Tema 1: 47 · Tema 2: 39</span>
+          </div>
+          <span class="topic-selected-summary" id="topicSelectedSummary" hidden></span>
         </div>
 
         <div class="topic-list" id="topicList" role="group" aria-label="Diapositivas y bloques temáticos"></div>

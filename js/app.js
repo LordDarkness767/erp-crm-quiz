@@ -953,12 +953,14 @@
       mode: action === "start" ? options.mode : null,
       eligible,
       selected,
+      expanded: new Set(),
+      searchCollapsed: new Set(),
       persist: options.persist !== false,
       kicker: options.kicker || "Antes de empezar",
       title: options.title || "¿Qué temas quieres que entren?",
       description:
         options.description ||
-        "Marca los bloques o diapositivas que quieres incluir. Solo se preguntará lo que dejes seleccionado.",
+        "Elige los bloques que quieres incluir: pulsa «Solo este tema» para uno solo o marca varios para combinarlos. Solo se preguntará lo que dejes seleccionado.",
       confirmLabel: options.confirmLabel || "Empezar",
       footNote:
         options.footNote || "La selección se guarda en este navegador para la próxima sesión.",
@@ -1004,11 +1006,13 @@
     const eligibleSet = new Set(picker.eligible);
     const byId = new Map(state.questions.map((q) => [q.id, q]));
     const groups = getPickerGroups();
+    const slideNoun = picker.mode === "review" ? "preguntas" : "diapositivas";
     let html = "";
 
     groups.forEach((group) => {
       const ids = (group.ids || []).filter((id) => eligibleSet.has(id));
       if (!ids.length) return;
+      const listId = `topic-slides-${group.id}`;
 
       const slides = ids
         .map((id) => {
@@ -1057,7 +1061,20 @@
             </div>
             <span class="topic-group-count" data-group-count>0/${ids.length}</span>
           </div>
-          <div class="topic-slide-list">${slides}</div>
+          <div class="topic-group-actions">
+            <button class="topic-action-btn topic-solo-btn" type="button" data-group-solo="${esc(group.id)}" aria-pressed="false" title="Seleccionar solo este tema">
+              <span class="topic-solo-mark" aria-hidden="true">✓</span>
+              <span>Solo este tema</span>
+            </button>
+            <button class="topic-action-btn topic-select-btn" type="button" data-group-toggle="${esc(group.id)}">
+              <span data-group-toggle-label>Quitar</span>
+            </button>
+            <button class="topic-action-btn topic-expand-btn" type="button" data-group-expand="${esc(group.id)}" aria-expanded="false" aria-controls="${esc(listId)}">
+              <span data-group-expand-label>Ver ${slideNoun} (${ids.length})</span>
+              ${icon(ICONS.chevron)}
+            </button>
+          </div>
+          <div class="topic-slide-list" id="${esc(listId)}" data-slide-list hidden>${slides}</div>
         </section>`;
     });
 
@@ -1076,17 +1093,37 @@
     const picker = state.picker;
     if (!picker) return;
     const query = normalizeSearch(els.topicSearchInput.value);
+    const slideNoun = picker.mode === "review" ? "preguntas" : "diapositivas";
     let anyVisible = false;
 
     els.topicList.querySelectorAll(".topic-group").forEach((groupEl) => {
+      const groupId = groupEl.dataset.groupId;
+      const rows = Array.from(groupEl.querySelectorAll(".topic-slide"));
       let groupVisible = false;
-      groupEl.querySelectorAll(".topic-slide").forEach((row) => {
+      rows.forEach((row) => {
         const matches = !query || (row.dataset.search || "").includes(query);
         row.classList.toggle("is-hidden", !matches);
         if (matches) groupVisible = true;
       });
       groupEl.classList.toggle("is-hidden", !groupVisible);
       if (groupVisible) anyVisible = true;
+
+      const expanded = query
+        ? groupVisible && !picker.searchCollapsed.has(groupId)
+        : picker.expanded.has(groupId);
+      groupEl.classList.toggle("is-expanded", expanded);
+      const slideList = groupEl.querySelector("[data-slide-list]");
+      if (slideList) slideList.hidden = !expanded;
+      const expandBtn = groupEl.querySelector("[data-group-expand]");
+      if (expandBtn) {
+        expandBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        const label = expandBtn.querySelector("[data-group-expand-label]");
+        if (label) {
+          label.textContent = expanded
+            ? `Ocultar ${slideNoun}`
+            : `Ver ${slideNoun} (${rows.length})`;
+        }
+      }
     });
 
     els.topicEmpty.hidden = anyVisible;
@@ -1112,6 +1149,10 @@
       }
     });
 
+    const totalSelected = sel1 + sel2;
+    const fullGroups = [];
+    let partialGroups = 0;
+
     els.topicList.querySelectorAll(".topic-group").forEach((groupEl) => {
       const inputs = Array.from(groupEl.querySelectorAll("[data-topic-id]"));
       const total = inputs.length;
@@ -1124,9 +1165,45 @@
       const count = groupEl.querySelector("[data-group-count]");
       if (count) count.textContent = `${chosen}/${total}`;
       groupEl.classList.toggle("has-selection", chosen > 0);
+      groupEl.classList.toggle("is-full", total > 0 && chosen === total);
+      groupEl.classList.toggle("is-partial", chosen > 0 && chosen < total);
+
+      const title = (groupEl.querySelector(".topic-group-title h3")?.textContent || "").trim();
+      const isSolo = total > 0 && chosen === total && totalSelected === total;
+      const soloBtn = groupEl.querySelector("[data-group-solo]");
+      if (soloBtn) {
+        soloBtn.classList.toggle("is-active", isSolo);
+        soloBtn.setAttribute("aria-pressed", isSolo ? "true" : "false");
+        soloBtn.title = isSolo
+          ? "Ahora mismo solo está seleccionado este tema"
+          : "Seleccionar solo este tema";
+      }
+      const toggleBtn = groupEl.querySelector("[data-group-toggle]");
+      if (toggleBtn) {
+        const label = chosen === 0 ? "Añadir" : chosen === total ? "Quitar" : "Añadir todo";
+        const labelEl = toggleBtn.querySelector("[data-group-toggle-label]");
+        if (labelEl) labelEl.textContent = label;
+        toggleBtn.setAttribute("aria-label", `${label} el bloque: ${title}`);
+        toggleBtn.title = `${label} el bloque entero`;
+      }
+
+      if (total > 0 && chosen === total) fullGroups.push(title);
+      else if (chosen > 0) partialGroups += 1;
     });
 
-    const totalSelected = sel1 + sel2;
+    if (els.topicSelectedSummary) {
+      let summary = "";
+      const allEligibleSelected = totalSelected === picker.eligible.length;
+      if (!allEligibleSelected && totalSelected > 0 && partialGroups === 0 && fullGroups.length) {
+        if (fullGroups.length === 1) summary = `Solo: ${fullGroups[0]}`;
+        else if (fullGroups.length <= 3) {
+          summary = `${fullGroups.length} bloques: ${fullGroups.join(" + ")}`;
+        } else summary = `${fullGroups.length} bloques completos`;
+      }
+      els.topicSelectedSummary.textContent = summary;
+      els.topicSelectedSummary.hidden = !summary;
+    }
+
     const unit = picker.mode === "review" ? "pregunta" : "diapositiva";
     els.topicSelectedCount.textContent =
       totalSelected === 0
@@ -1153,17 +1230,65 @@
     syncTopicPickerUI();
   }
 
+  function findPickerGroupEl(groupId) {
+    return Array.from(els.topicList.querySelectorAll(".topic-group")).find(
+      (el) => el.dataset.groupId === groupId
+    );
+  }
+
   function togglePickerGroup(groupId, checked) {
     const picker = state.picker;
     if (!picker) return;
-    const groupEl = Array.from(els.topicList.querySelectorAll(".topic-group")).find(
-      (el) => el.dataset.groupId === groupId
-    );
+    const groupEl = findPickerGroupEl(groupId);
     if (!groupEl) return;
     const ids = Array.from(groupEl.querySelectorAll("[data-topic-id]")).map(
       (input) => input.dataset.topicId
     );
     setPickerSelection(ids, checked);
+  }
+
+  function soloPickerGroup(groupId) {
+    const picker = state.picker;
+    if (!picker) return;
+    const groupEl = findPickerGroupEl(groupId);
+    if (!groupEl) return;
+    const eligibleSet = new Set(picker.eligible);
+    const ids = Array.from(groupEl.querySelectorAll("[data-topic-id]"))
+      .map((input) => input.dataset.topicId)
+      .filter((id) => eligibleSet.has(id));
+    if (!ids.length) return;
+    picker.selected.clear();
+    ids.forEach((id) => picker.selected.add(id));
+    syncTopicPickerUI();
+  }
+
+  function togglePickerGroupSelection(groupId) {
+    const picker = state.picker;
+    if (!picker) return;
+    const groupEl = findPickerGroupEl(groupId);
+    if (!groupEl) return;
+    const eligibleSet = new Set(picker.eligible);
+    const ids = Array.from(groupEl.querySelectorAll("[data-topic-id]"))
+      .map((input) => input.dataset.topicId)
+      .filter((id) => eligibleSet.has(id));
+    if (!ids.length) return;
+    const allSelected = ids.every((id) => picker.selected.has(id));
+    setPickerSelection(ids, !allSelected);
+  }
+
+  function togglePickerGroupExpanded(groupId) {
+    const picker = state.picker;
+    if (!picker) return;
+    const query = normalizeSearch(els.topicSearchInput.value);
+    if (query) {
+      if (picker.searchCollapsed.has(groupId)) picker.searchCollapsed.delete(groupId);
+      else picker.searchCollapsed.add(groupId);
+    } else if (picker.expanded.has(groupId)) {
+      picker.expanded.delete(groupId);
+    } else {
+      picker.expanded.add(groupId);
+    }
+    filterTopicList();
   }
 
   function togglePickerDeck(deck) {
@@ -1216,9 +1341,9 @@
       initial: selectedIds(),
       persist: true,
       kicker: "Temario del examen",
-      title: "¿Qué diapositivas entran en tu examen?",
+      title: "¿Qué temas entran en tu examen?",
       description:
-        "Marca los bloques o diapositivas que quieres preparar. Puedes ajustarlo cada vez que empieces un quiz; aquí lo dejas guardado para tu próxima sesión.",
+        "Pulsa «Solo este tema» para practicar solo un bloque, o marca varios para combinarlos. Despliega «Ver diapositivas» si quieres afinar.",
       confirmLabel: "Guardar selección",
       footNote: "La selección se guarda en este navegador. Después elige modo estudio, examen o repaso.",
     });
@@ -1242,7 +1367,7 @@
         kicker: "Antes de empezar · Modo repaso",
         title: "¿Qué fallos quieres repasar?",
         description:
-          "Estas son las preguntas que fallaste en tu última sesión. Elige cuáles quieres repasar ahora; las que dejes fuera no entrarán en este repaso.",
+        "Estas son las preguntas que fallaste en tu última sesión. Elige cuáles quieres repasar ahora: puedes desplegar «Ver preguntas» o desmarcar alguna; las que dejes fuera no entrarán en este repaso.",
         confirmLabel: "Repasar seleccionadas",
         footNote: "El repaso no modifica tu selección guardada para estudio y examen.",
       });
@@ -1259,8 +1384,8 @@
       kicker: isExam ? "Antes de empezar · Modo examen" : "Antes de empezar · Modo estudio",
       title: "¿Qué temas quieres que entren?",
       description: isExam
-        ? "Marca los bloques o diapositivas que entrarán en este examen. Solo se preguntará lo que dejes seleccionado; al confirmar cada respuesta sabrás al instante si aciertas o fallas y, si fallas, verás la respuesta correcta; las explicaciones completas quedarán para el final."
-        : "Marca los bloques o diapositivas que quieres practicar. Solo se preguntará lo que dejes seleccionado y verás la corrección de cada pregunta al confirmarla.",
+        ? "Pulsa «Solo este tema» para examinarte de un solo bloque o marca varios para combinarlos. Al confirmar cada respuesta sabrás al instante si aciertas o fallas y, si fallas, verás la respuesta correcta; las explicaciones completas quedarán para el final."
+        : "Pulsa «Solo este tema» para practicar solo un bloque o marca varios para combinarlos. Despliega «Ver diapositivas» si quieres afinar; solo se preguntará lo que dejes seleccionado.",
       confirmLabel: isExam ? "Empezar examen" : "Empezar estudio",
       footNote: "Tu selección se guarda para la próxima sesión. Puedes cambiarla cada vez que empieces un quiz.",
     });
@@ -1282,7 +1407,7 @@
       kicker: "Repasar falladas",
       title: "¿Qué fallos quieres repasar?",
       description:
-        "Elige las preguntas falladas que quieres volver a practicar. La corrección y la explicación serán inmediatas.",
+        "Pulsa «Solo este tema» para repasar solo un bloque o marca varios para combinarlos; despliega «Ver preguntas» si quieres afinar. La corrección y la explicación serán inmediatas.",
       confirmLabel: "Repasar seleccionadas",
       footNote: "Solo afecta a este repaso; tu selección guardada de estudio y examen no cambia.",
     });
@@ -1331,7 +1456,7 @@
       kicker: "Repetir sesión",
       title: "¿Qué temas quieres repetir?",
       description:
-        "Se han preseleccionado las preguntas de tu última sesión. Puedes ajustar los bloques o diapositivas antes de repetir.",
+        "Se han preseleccionado las preguntas de tu última sesión. Puedes ajustar los bloques con «Solo este tema», combinar varios o desplegar «Ver diapositivas» antes de repetir.",
       confirmLabel: `Repetir ${modeName}`,
       footNote: "La selección que confirmes se guarda para la próxima sesión.",
     });
@@ -1490,7 +1615,10 @@
     els.topicModal.addEventListener("click", (event) => {
       if (event.target === els.topicModal) closeTopicPicker(true);
     });
-    els.topicSearchInput.addEventListener("input", filterTopicList);
+    els.topicSearchInput.addEventListener("input", () => {
+      if (state.picker) state.picker.searchCollapsed = new Set();
+      filterTopicList();
+    });
     els.topicSelectAllBtn.addEventListener("click", () => {
       if (state.picker) setPickerSelection(state.picker.eligible, true);
     });
@@ -1499,6 +1627,18 @@
     });
     els.topicSelectT1Btn.addEventListener("click", () => togglePickerDeck(1));
     els.topicSelectT2Btn.addEventListener("click", () => togglePickerDeck(2));
+    els.topicList.addEventListener("click", (event) => {
+      const target =
+        event.target && typeof event.target.closest === "function"
+          ? event.target.closest(
+              "button[data-group-solo], button[data-group-toggle], button[data-group-expand]"
+            )
+          : null;
+      if (!target) return;
+      if (target.dataset.groupSolo) soloPickerGroup(target.dataset.groupSolo);
+      else if (target.dataset.groupToggle) togglePickerGroupSelection(target.dataset.groupToggle);
+      else if (target.dataset.groupExpand) togglePickerGroupExpanded(target.dataset.groupExpand);
+    });
     els.topicList.addEventListener("change", (event) => {
       const target = event.target;
       if (!target || typeof target.dataset !== "object") return;
@@ -1700,6 +1840,7 @@
       "topicSelectT2Btn",
       "topicSelectedCount",
       "topicSelectedBreakdown",
+      "topicSelectedSummary",
       "topicList",
       "topicEmpty",
       "topicFootNote",
